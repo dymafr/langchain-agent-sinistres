@@ -3,7 +3,12 @@ import { initChatModel } from "langchain";
 // Le nom du modèle vient de .env, sous la forme fournisseur:modèle.
 export const modele = await initChatModel(
   process.env.MODELE || "anthropic:claude-haiku-5-5",
-  { outputConfig: { effort: "low" } },
+  {
+    outputConfig: { effort: "low" },
+    maxTokens: 2000,
+    maxRetries: 2,
+    clientOptions: { timeout: 30_000 },
+  },
 );
 
 // npm run modele : une question au modèle seul, sans l'agent.

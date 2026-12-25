@@ -14,6 +14,9 @@ export async function resumer(declaration: string) {
     new AIMessage("Grêle | Véranda | Toit percé, tapis mouillé"),
     new HumanMessage(declaration),
   ]);
+  if (reponse.response_metadata.normalized_finish_reason === "length") {
+    throw new Error("Résumé coupé : la limite de jetons est atteinte.");
+  }
   return reponse.text;
 }
 
