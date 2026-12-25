@@ -11,6 +11,8 @@
     "console": "node --env-file-if-exists=.env --watch src/fourni/passerelle.ts",
     "agent": "node --env-file-if-exists=.env src/agent.ts",
     "modele": "node --env-file-if-exists=.env src/modele.ts",
+    "conversation": "node --env-file-if-exists=.env src/conversation.ts",
+    "resumer": "node --env-file-if-exists=.env src/resumer.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

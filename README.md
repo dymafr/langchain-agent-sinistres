@@ -24,6 +24,8 @@ npm run verifier
 | `npm run console` | Ouvre la console sur http://localhost:3000 et relance l'agent à chaque modification du code |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
+| `npm run conversation` | Pose deux questions, la seconde avec tout l'échange |
+| `npm run resumer` | Résume les trois dossiers |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle |
 | `npm run types` | Vérifie les types |
