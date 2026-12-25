@@ -15,6 +15,7 @@
     "resumer": "node --env-file-if-exists=.env src/resumer.ts",
     "reglages": "node --env-file-if-exists=.env src/reglages.ts",
     "pieces": "node --env-file-if-exists=.env src/pieces.ts",
+    "cout": "node --env-file-if-exists=.env src/cout.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""
