@@ -1,0 +1,20 @@
+[
+  {
+    "dossier": "ORM-2041",
+    "etat": "En attente de pièces",
+    "recues": ["Photo de la cuisine", "Facture du plombier"],
+    "attendues": ["Devis de remise en état du parquet"]
+  },
+  {
+    "dossier": "ORM-2063",
+    "etat": "Nouveau",
+    "recues": [],
+    "attendues": ["Dépôt de plainte", "Factures des objets volés"]
+  },
+  {
+    "dossier": "ORM-2058",
+    "etat": "En attente de pièces",
+    "recues": ["Photo de la baie vitrée"],
+    "attendues": ["Devis du vitrier"]
+  }
+]

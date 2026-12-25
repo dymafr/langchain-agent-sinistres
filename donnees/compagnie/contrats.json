@@ -1,0 +1,29 @@
+[
+  {
+    "dossier": "ORM-2041",
+    "contrat": "FC-208814",
+    "formule": "Foyer Confort",
+    "valableJusquau": "1er septembre 2026",
+    "garanties": ["Dégâts des eaux", "Incendie", "Vol", "Bris de glace"],
+    "franchise": "150 €",
+    "plafond": "15 000 €"
+  },
+  {
+    "dossier": "ORM-2063",
+    "contrat": "FE-114206",
+    "formule": "Foyer Essentiel",
+    "valableJusquau": "1er juin 2026",
+    "garanties": ["Dégâts des eaux", "Incendie"],
+    "franchise": "300 €",
+    "plafond": "8 000 €"
+  },
+  {
+    "dossier": "ORM-2058",
+    "contrat": "FC-197530",
+    "formule": "Foyer Confort",
+    "valableJusquau": "1er novembre 2026",
+    "garanties": ["Dégâts des eaux", "Incendie", "Vol", "Bris de glace"],
+    "franchise": "75 €",
+    "plafond": "10 000 €"
+  }
+]

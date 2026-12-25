@@ -1,19 +1,23 @@
 import { createAgent } from "langchain";
 import { modele } from "./modele.ts";
+import { lireContrat, lireSuivi } from "./outils.ts";
 
 const CONSIGNES = `Tu instruis les sinistres d'Ormelune,
 un assureur habitation.
-Un gestionnaire te transmet une déclaration.
-Résume les faits, puis dis quoi vérifier.
-Tu n'as pas accès au contrat :
-ne conclus ni sur la garantie,
-ni sur un montant.
-Réponds en français, sans mise en forme,
-en quatre phrases au plus.`;
+Si tu reçois une déclaration, résume les faits,
+puis dis si le sinistre est garanti,
+avec quelle franchise,
+et quelles pièces manquent.
+Quatre phrases au plus.
+Si tu reçois une question, réponds seulement
+à cette question, en une phrase.
+Ne calcule aucun montant d'indemnité.
+Réponds en français, sans mise en forme.`;
 
 export const agent = createAgent({
   model: modele,
   systemPrompt: CONSIGNES,
+  tools: [lireContrat, lireSuivi],
 });
 
 // npm run agent : une question dans le terminal, sans la console.
