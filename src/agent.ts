@@ -1,4 +1,5 @@
-import { createAgent, initChatModel } from "langchain";
+import { createAgent } from "langchain";
+import { modele } from "./modele.ts";
 
 const CONSIGNES = `Tu instruis les sinistres d'Ormelune,
 un assureur habitation.
@@ -9,10 +10,6 @@ ne conclus ni sur la garantie,
 ni sur un montant.
 Réponds en français, sans mise en forme,
 en quatre phrases au plus.`;
-
-const modele = await initChatModel("anthropic:claude-haiku-5-5", {
-  outputConfig: { effort: "low" },
-});
 
 export const agent = createAgent({
   model: modele,
