@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Console sinistres, Ormelune</title>
+  <meta name="viewport" content="width=device-width">
+  <link rel="icon" href="icone.svg">
+  <link rel="stylesheet" href="console.css">
+</head>
+<body>
+  <aside class="barre">
+    <div class="marque"><img src="icone.svg" width="34" height="34" alt=""><div><strong>Console sinistres</strong><span>Ormelune</span></div></div>
+    <h2>Dossiers</h2>
+    <nav id="dossiers"></nav>
+    <p class="version" id="version"></p>
+  </aside>
+  <main class="panneau">
+    <header class="entete">
+      <div id="titre"></div>
+      <div id="statut" role="status"></div>
+      <div class="faits" id="faits"></div>
+      <button class="bouton plein" id="lancer">Lancer l'agent</button>
+    </header>
+    <div class="colonnes">
+      <div>
+        <section class="bloc"><h2>Déclaration</h2><p class="citation" id="declaration"></p></section>
+        <section class="bloc reste"><h2>Agent <span class="mono">src/agent.ts</span></h2><div id="configuration"></div></section>
+      </div>
+      <div>
+        <section class="bloc echange"><h2>Réponse de l'agent</h2><div id="messages" aria-live="polite"></div>
+          <form id="question"><input id="texte" aria-label="Votre message" placeholder="Écrire à l'agent" autocomplete="off"><button class="bouton" id="poser">Envoyer</button></form></section>
+        <section class="bloc plan"><h2>Plan du logement</h2><div id="plan"></div></section>
+      </div>
+      <div>
+        <section class="bloc"><h2>Exécution</h2><div class="mesures" id="mesures"></div></section>
+        <section class="bloc"><h2>Appels</h2><div id="appels"></div></section>
+        <section class="bloc reste"><h2>Journal d'événements <span>en secondes depuis le départ</span></h2><div class="journal" id="journal"></div></section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="console.js"></script>
+</body>
+</html>

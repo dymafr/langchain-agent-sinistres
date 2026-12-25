@@ -1,0 +1,26 @@
+[
+  {
+    "id": "ORM-2041",
+    "titre": "Dégât des eaux",
+    "assure": "Mme Inès Valmont",
+    "lieu": "Rochebrune",
+    "date": "14 mars 2026",
+    "declaration": "Le flexible sous l'évier a lâché cette nuit. La cuisine est inondée et l'eau a gagné le parquet du salon."
+  },
+  {
+    "id": "ORM-2063",
+    "titre": "Vol avec effraction",
+    "assure": "Mme Léa Morvan",
+    "lieu": "Rochebrune",
+    "date": "14 mars 2026",
+    "declaration": "En rentrant, j'ai trouvé la fenêtre du bureau forcée. L'ordinateur et une montre ont disparu."
+  },
+  {
+    "id": "ORM-2058",
+    "titre": "Bris de glace",
+    "assure": "M. Paul Serrano",
+    "lieu": "Rochebrune",
+    "date": "14 mars 2026",
+    "declaration": "Une branche est tombée pendant l'orage. La baie vitrée du salon est brisée, des éclats couvrent le sol."
+  }
+]

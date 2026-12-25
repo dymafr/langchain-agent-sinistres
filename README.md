@@ -1,0 +1,42 @@
+# Agent sinistres
+
+Ormelune est une compagnie d'assurance habitation fictive. L'agent lit une déclaration de sinistre et prépare le dossier pour un gestionnaire.
+La Console sinistres, son interface, est fournie : vous écrivez l'agent, dans `src/agent.ts`.
+
+Les assurés et les dossiers sont fictifs.
+
+## Installer
+
+Il vous faut Node.js 26 ou plus récent, Git et une clé d'API chez un fournisseur de modèles.
+
+```bash
+git clone --branch depart https://github.com/dymafr/langchain-agent-sinistres.git
+cd langchain-agent-sinistres
+npm install
+cp .env.example .env   # puis collez votre clé dans .env
+npm run verifier
+```
+
+## Lancer
+
+| Commande | Effet |
+| --- | --- |
+| `npm run console` | Ouvre la console sur http://localhost:3000 et relance l'agent à chaque modification du code |
+| `npm run agent` | Lance `src/agent.ts` dans le terminal |
+| `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
+| `npm test` | Lance les tests, sans appeler de modèle |
+| `npm run types` | Vérifie les types |
+
+## Organisation
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/agent.ts` | Votre agent |
+| `src/fourni/passerelle.ts` | Le serveur : il appelle l'agent et envoie ses événements à la console |
+| `src/fourni/adaptateur.ts` | La traduction du flux de LangChain en événements |
+| `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
+| `console/` | L'interface, sans framework |
+| `donnees/` | Les dossiers de sinistre et les plans des logements |
+| `tests/` | Les tests du code fourni |
+
+La branche `depart` contient le projet sans agent. Chaque branche `chapitre-…` contient le code à la fin de ce chapitre.

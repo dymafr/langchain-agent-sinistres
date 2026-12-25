@@ -1,0 +1,164 @@
+// La console : elle parle à la passerelle, met l'état à jour et redessine ce qui a changé.
+import { commencer, nouvelEtat, recevoir, totaux } from "./etat.js";
+import { dessinerPlan } from "./plan.js";
+import { chrono, dollars, duree, net, nombre } from "./format.js";
+
+const TRACES = {
+  dossier: '<path d="M3 6.500A1.500 1.500 0 0 1 4.500 5H9l2 2.500h8.500A1.500 1.500 0 0 1 21 9v8.500a1.500 1.500 0 0 1-1.500 1.500h-15A1.500 1.500 0 0 1 3 17.500z"/>',
+  lancer: '<path d="M8 5.500v13l10.500-6.500z"/>', envoyer: '<path d="M5 12h13M12.500 6.500 18 12l-5.500 5.500"/>', alerte: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500v5.500M12 16v.200"/>',
+  modele: '<path d="M12 4v16M4 12h16M6.800 6.800l10.400 10.400M17.200 6.800 6.800 17.200"/>', outil: '<path d="M14.500 6.500a4 4 0 0 0-5 5L4 17v3h3l5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/>',
+};
+const icone = (nom) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TRACES[nom]}</svg>`;
+const STATUTS = { pret: "Prêt", cours: "En cours", termine: "Terminé", erreur: "Erreur" };
+const $ = (id) => document.getElementById(id);
+
+let serveur = null, choisi = null, horloge = 0, partiA = 0;
+const etats = new Map(); // un état par dossier : changer de dossier ne perd rien
+const dossier = () => serveur.dossiers.find((d) => d.id === choisi);
+const etat = () => etats.get(choisi);
+const occupe = () => [...etats.values()].some((e) => e.statut === "cours");
+
+/* ---------- Dessin : chaque zone n'est réécrite que si son contenu change ---------- */
+const dessines = new Map();
+function poser(id, html) {
+  if (dessines.get(id) === html) return;
+  dessines.set(id, html);
+  $(id).innerHTML = html;
+}
+const puce = (statut) => `<span class="puce ${statut}">${STATUTS[statut]}</span>`;
+
+function dessiner() {
+  const d = dossier(), e = etat();
+  poser("dossiers", serveur.dossiers.map((x) => `<button data-dossier="${x.id}" ${x.id === choisi ? 'aria-current="page"' : ""}><span class="mono">${x.id}</span><i class="point ${etats.get(x.id).statut}" title="${STATUTS[etats.get(x.id).statut]}"></i><small>${net(x.titre)}</small></button>`).join(""));
+  poser("version", `<b>agent-sinistres</b><span class="mono">v${serveur.version.replace(/\.0$/, "")}</span>`);
+  poser("titre", `<p class="fil">Dossiers / <span class="mono">${d.id}</span></p><h1>${net(d.titre)}</h1>`);
+  poser("statut", puce(e.statut));
+  poser("faits", [["Déclaré par", d.assure], ["Lieu", d.lieu], ["Sinistre du", d.date]].map(([nom, valeur]) => `<div><small>${nom}</small>${net(valeur)}</div>`).join(""));
+  poser("declaration", net(d.declaration));
+  poser("configuration", configuration(serveur.agent, d));
+  poser("messages", fil(e));
+  poser("plan", dessinerPlan(serveur.plans[d.id], e.fiche));
+  poser("mesures", mesures(e));
+  poser("appels", appels(e));
+  poser("journal", journal(e));
+  $("journal").scrollTop = $("journal").scrollHeight;
+  if (e.statut === "cours") $("messages").scrollTop = $("messages").scrollHeight;
+  $("lancer").disabled = $("poser").disabled = occupe() || !serveur.agent;
+}
+
+/** Un retour simple coupe une ligne de code, une ligne vide sépare deux paragraphes : seuls ces derniers comptent à l'écran. */
+const recomposer = (texte) => texte.replace(/([^\n])\n(?!\n)/g, "$1 ");
+
+function configuration(agent, d) {
+  if (!agent) return `<p class="avis">${icone("alerte")}<span>${net(serveur.erreurAgent)}</span></p>`;
+  const liste = (noms) => noms.map((n) => `<span class="mono">${net(n)}</span>`).join(", ");
+  const lignes = [["Modèle", `<span class="mono">${net(agent.modele)}</span>`], ...(agent.effort ? [["Effort", `<span class="mono">${net(agent.effort)}</span>`]] : []), ["Outils", agent.outils.length ? liste(agent.outils) : "Aucun"], ["Mémoire", agent.memoire ? "Par conversation" : "Aucune"], ["Réponse", agent.sortieStructuree ? "Structurée" : "Texte libre"], ...(agent.middlewares.length ? [["Middlewares", liste(agent.middlewares)]] : [])];
+  return `<dl>${lignes.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${agent.consignes ? `<h3>Consignes</h3><p class="cadre">${net(recomposer(agent.consignes))}</p>` : ""}<details><summary>Message envoyé</summary><p class="cadre">${net(d.message)}</p></details>`;
+}
+
+function fil(e) {
+  const echange = e.messages.some((m) => m.auteur === "vous"); // seul, un message n'a pas besoin de nom
+  if (e.erreur) return `${e.messages.map((m) => message(m, echange)).join("")}<p class="avis erreur">${icone("alerte")}<span>${net(e.erreur)}</span></p>`;
+  if (!e.messages.length) return e.statut === "cours" ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : `<div class="vide"><strong>Aucune réponse</strong><p>${serveur.agent ? "Lancez l'agent : il reçoit la déclaration, et sa réponse s'écrit ici." : "L'agent se définit dans src/agent.ts."}</p></div>`;
+  const attend = e.statut === "cours" && e.messages.at(-1).auteur === "vous";
+  return e.messages.map((m, i) => message(m, echange, e.statut === "cours" && i === e.messages.length - 1)).join("") + (attend ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : "");
+}
+const message = (m, echange, enCours) => `<article class="${m.auteur}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p></article>`;
+
+function mesures(e) {
+  const t = totaux(e), cases = [["Durée", e.journal.length ? duree(e.statut === "cours" ? horloge : e.duree) : "–"], ["Premier mot", t.premierMot === undefined ? "–" : duree(t.premierMot)], ["Jetons en entrée", t.connus ? nombre(t.entree) : "–"], ["Jetons en sortie", t.connus ? nombre(t.sortie) : "–"]];
+  if (t.cout !== undefined) cases.push(["Coût", dollars(t.cout)]);
+  return cases.map(([nom, valeur]) => `<div><small>${nom}</small><strong>${valeur}</strong></div>`).join("");
+}
+
+function appels(e) {
+  if (!e.appels.length) return '<p class="tiers">Aucun appel.</p>';
+  const fin = Math.max(e.statut === "cours" ? horloge : e.duree, 1);
+  return e.appels.map((a) => {
+    const jusqua = a.fin ?? fin, gauche = (a.debut / fin) * 100, largeur = Math.max(((jusqua - a.debut) / fin) * 100, 0.6);
+    return `<div class="appel">${icone(a.sorte)}<span class="mono">${net(a.nom)}</span>${a.tentative > 1 ? `<small>tentative ${a.tentative}</small>` : ""}<div class="piste"><u class="${a.erreur ? "erreur" : a.sorte}" style="left:${gauche}%;width:${largeur}%"></u></div><b>${duree(jusqua - a.debut)}</b></div>`;
+  }).join("");
+}
+
+const enLigne = (o) => JSON.stringify(o, null, 1).replace(/\n\s*/g, " ");
+
+/** Les événements bruts. Un message arrive en dizaines de morceaux : les premiers tiennent sur une ligne, les derniers restent visibles un par un. */
+const VISIBLES = 8;
+function journal(e) {
+  const lignes = [];
+  let suite = [];
+  const vider = () => {
+    const [premier] = suite, avant = suite.slice(0, -VISIBLES);
+    if (avant.length) lignes.push(ligne(premier.t, `message.morceau <i>× ${avant.length}</i>`, { messageId: premier.messageId }));
+    for (const m of suite.slice(-VISIBLES)) lignes.push(ligne(m.t, "message.morceau", { texte: m.texte }, true));
+    suite = [];
+  };
+  for (const evenement of e.journal) {
+    const { t, type, ...reste } = evenement;
+    if (type === "message.morceau") { suite.push(evenement); continue; }
+    vider();
+    lignes.push(ligne(t, type, reste));
+  }
+  vider();
+  return lignes.join("") || '<p class="tiers">Aucun événement.</p>';
+}
+const ligne = (t, type, reste, courte) => `<p class="${courte ? "courte" : ""}"><time>${chrono(t ?? 0)}</time><span>${type}</span>${Object.keys(reste).length ? `<code>${net(enLigne(reste))}</code>` : ""}</p>`;
+
+/* ---------- Dialogue avec la passerelle : un événement JSON par ligne ---------- */
+async function demander(chemin, corps = {}) {
+  const e = etat(), dossierId = choisi;
+  commencer(e, corps.texte);
+  partiA = performance.now();
+  const battement = setInterval(() => { horloge = performance.now() - partiA; dessiner(); }, 100);
+  horloge = 0;
+  dessiner();
+  try {
+    const reponse = await fetch(`/api/${chemin}`, { method: "POST", body: JSON.stringify({ dossierId, conversation: e.conversation, ...corps }) });
+    if (!reponse.ok) throw new Error((await reponse.json()).erreur);
+    e.conversation = reponse.headers.get("x-conversation");
+    let reste = "";
+    for await (const morceau of reponse.body.pipeThrough(new TextDecoderStream())) {
+      const lignes = (reste + morceau).split("\n");
+      reste = lignes.pop();
+      for (const ligne of lignes) recevoir(e, JSON.parse(ligne));
+      horloge = performance.now() - partiA;
+      dessiner();
+    }
+    if (e.statut === "cours") throw new TypeError("flux coupé");
+  } catch (erreur) {
+    recevoir(e, { t: Math.round(performance.now() - partiA), type: "execution.fin", statut: "erreur", erreur: erreur instanceof TypeError ? "La passerelle ne répond plus : regardez le terminal où tourne npm run console." : erreur.message });
+  } finally {
+    clearInterval(battement);
+    dessiner();
+  }
+}
+
+document.addEventListener("click", (c) => {
+  const id = c.target.closest("[data-dossier]")?.dataset.dossier;
+  if (!id) return;
+  choisi = id;
+  dessiner();
+});
+$("lancer").addEventListener("click", () => {
+  etats.set(choisi, nouvelEtat());
+  demander("lancer");
+});
+$("question").addEventListener("submit", (c) => {
+  c.preventDefault();
+  const texte = $("texte").value.trim();
+  if (!texte || $("poser").disabled) return;
+  $("texte").value = "";
+  demander("message", { texte });
+});
+
+async function charger() {
+  const recu = await (await fetch("/api/console")).json();
+  if (serveur?.demarrage === recu.demarrage) return;
+  serveur = recu; // la passerelle a redémarré : le code de l'agent a changé
+  for (const d of serveur.dossiers) if (!etats.has(d.id)) etats.set(d.id, nouvelEtat());
+  choisi ??= serveur.dossiers[0].id;
+  dessiner();
+}
+// npm run console relance la passerelle à chaque enregistrement : la console relit alors la configuration de l'agent.
+setInterval(() => { if (serveur && !occupe()) charger().catch(() => {}); }, 1000);
+await charger();
