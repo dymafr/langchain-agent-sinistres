@@ -1,7 +1,7 @@
 # La base des contrats d'Ormelune, pour le développement. docker compose up -d --wait
 services:
   base:
-    image: postgres:19
+    image: pgvector/pgvector:pg19 # PostgreSQL et son extension pgvector
     environment:
       POSTGRES_DB: ormelune
       POSTGRES_PASSWORD: local

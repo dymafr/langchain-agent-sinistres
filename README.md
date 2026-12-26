@@ -48,6 +48,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run depenses` | Affiche le temps et le coût de chaque dossier, d'après LangSmith |
 | `npm run references` | Pose à l'agent dix questions dont on connaît la réponse, et note chacune |
 | `npm run demander "question"` | Pose une question à l'agent, et affiche ses outils et ses jetons |
+| `npm run indexer` | Range un vecteur par article des conditions générales dans la base |
+| `npm run chercher "question"` | Compare la recherche par les mots et par le sens |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle ; la base doit tourner |
 | `npm run types` | Vérifie les types |
