@@ -7,6 +7,7 @@ export const CONTEXTE = z.object({
   identifiant: z.string(),
   nom: z.string(),
   dossiers: z.array(z.string()), // ceux qu'il a le droit de lire
+  peutDemander: z.boolean(), // a-t-il le droit de demander une pièce ?
 });
 
 export type Contexte = z.infer<typeof CONTEXTE>;
@@ -24,4 +25,10 @@ export function verifierAcces(dossier: string, { context }: Execution) {
   if (context.dossiers.includes(dossier)) return;
   throw new Error(`Accès refusé au dossier ${dossier}.
 Dis-le au gestionnaire, sans rien ajouter sur ce dossier.`);
+}
+
+export function verifierDemande({ context }: Execution) {
+  if (context.peutDemander) return;
+  throw new Error(`Ce gestionnaire peut lire, pas demander de pièce.
+Dis-le, et n'essaie pas autrement.`);
 }

@@ -2,11 +2,13 @@
   {
     "identifiant": "c.dumont",
     "nom": "Claire Dumont",
-    "dossiers": ["ORM-2041", "ORM-2058"]
+    "dossiers": ["ORM-2041", "ORM-2058"],
+    "peutDemander": true
   },
   {
     "identifiant": "k.haddad",
     "nom": "Karim Haddad",
-    "dossiers": ["ORM-2063"]
+    "dossiers": ["ORM-2063"],
+    "peutDemander": false
   }
 ]
