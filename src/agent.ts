@@ -1,5 +1,6 @@
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
+import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
 import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
@@ -21,6 +22,7 @@ export const agent = createAgent({
   middleware: [
     dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
       situation(new Date(), context.nom)),
+    modeleSelonDossier, outilsSelonDroits,
     ...confidentialite,
     ...robustesse,
   ],
