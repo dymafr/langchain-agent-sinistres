@@ -3,6 +3,7 @@ import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
 import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
 import { budget } from "./budget.ts";
+import { controleCitations } from "./citations.ts";
 import { chercherClause } from "./clauses.ts";
 import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
@@ -38,7 +39,7 @@ export const agent = createAgent({
     historique,
     ...confidentialite,
     ...robustesse,
-    controleMontants,
+    controleMontants, controleCitations,
     budget({ maximum: 20_000 }), // jetons par demande
   ],
 }).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut

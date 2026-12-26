@@ -78,6 +78,8 @@ article { max-width: 780px; }
 article + article { margin-top: 16px; }
 .ecarte p { color: var(--tiers); text-decoration: line-through; }
 .ecarte .regle { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--second); text-decoration: none; }
+.clause { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--fond); font-size: 14px; line-height: 20px; color: var(--second); }
+.clause p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
 article small { display: block; margin-bottom: 2px; font-size: 13px; color: var(--tiers); }
 article p { font-size: 17px; line-height: 27px; white-space: pre-wrap; }
 article.vous p { font-size: 15px; line-height: 23px; color: var(--second); }

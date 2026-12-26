@@ -2,6 +2,7 @@
 import { tool } from "langchain";
 import * as z from "zod";
 import { ARTICLES } from "./conditions.ts";
+import { parSens } from "./recherche.ts";
 
 // Les mots de quatre lettres et plus.
 const mots = (texte: string) =>
@@ -22,16 +23,25 @@ export function parMots(question: string, nombre = 3) {
 }
 
 export const chercherClause = tool(
-  ({ question }) => {
-    const trouvees = parMots(question);
-    if (!trouvees.length) return "Aucune clause trouvée.";
-    return trouvees;
+  async ({ question }) => {
+    const parNumero = ARTICLES.filter(({ numero }) =>
+      question.includes(numero));
+    const articles = parNumero.length ? parNumero
+      : await parSens(question).catch((erreur) => {
+        console.error("Recherche par le sens :", erreur.message);
+        return parMots(question); // moins bon, mais toujours là
+      });
+    const texte = articles.map(
+      ({ numero, titre, texte }) => `Article ${numero} : ${titre}\n${texte}`,
+    ).join("\n\n");
+    return [texte || "Aucune clause trouvée.", articles];
   },
   {
     name: "chercher_clause",
     description: `Cherche dans les conditions générales d'Ormelune.
 À utiliser pour une règle : ce qui est couvert ou exclu, un délai, une limite.
-Rend les trois articles les plus proches, à lire avant de répondre.`,
+Rend les trois articles les plus proches, même s'ils ne répondent pas.`,
+    responseFormat: "content_and_artifact",
     schema: z.object({
       question: z.string().describe("La question, en une phrase simple"),
     }),

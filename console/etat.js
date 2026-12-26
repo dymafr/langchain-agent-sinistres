@@ -36,6 +36,12 @@ export function recevoir(etat, e) {
       if (dernier?.auteur === "agent") dernier.regle = `${e.nom}. ${e.effet}.`;
       break;
     }
+    // Un article lu, puis cité : son texte s'affiche sous la réponse.
+    case "clause.citee": {
+      const dernier = etat.messages.at(-1);
+      if (dernier?.auteur === "agent") (dernier.clauses ??= []).push(e);
+      break;
+    }
     case "fiche.mise-a-jour": Object.assign(etat.fiche, e.fiche); break;
   }
 }
