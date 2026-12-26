@@ -67,7 +67,7 @@ function fil(e) {
   const attend = e.statut === "cours" && e.messages.at(-1).auteur === "vous";
   return e.messages.map((m, i) => message(m, echange, e.statut === "cours" && i === e.messages.length - 1)).join("") + (attend ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : "");
 }
-const message = (m, echange, enCours) => `<article class="${m.auteur}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p></article>`;
+const message = (m, echange, enCours) => `<article class="${m.auteur}${m.regle ? " ecarte" : ""}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p>${m.regle ? `<p class="regle">${icone("alerte")}<span>${net(m.regle)}</span></p>` : ""}</article>`;
 
 function mesures(e) {
   const t = totaux(e), cases = [["Durée", e.journal.length ? duree(e.statut === "cours" ? horloge : e.duree) : "–"], ["Premier mot", t.premierMot === undefined ? "–" : duree(t.premierMot)], ["Jetons en entrée", t.connus ? nombre(t.entree) : "–"], ["Jetons en sortie", t.connus ? nombre(t.sortie) : "–"]];

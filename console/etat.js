@@ -30,6 +30,12 @@ export function recevoir(etat, e) {
     case "outil.debut": ouvrir({ id: e.appelId, sorte: "outil", nom: e.nom, tentative: e.tentative }); break;
     case "outil.fin": fermer(e.appelId); break;
     case "outil.erreur": fermer(e.appelId, { erreur: e.erreur }); break;
+    // Une règle de l'agent écarte la réponse qui vient de s'afficher.
+    case "regle.appliquee": {
+      const dernier = etat.messages.at(-1);
+      if (dernier?.auteur === "agent") dernier.regle = `${e.nom}. ${e.effet}.`;
+      break;
+    }
     case "fiche.mise-a-jour": Object.assign(etat.fiche, e.fiche); break;
   }
 }

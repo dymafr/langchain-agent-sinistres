@@ -76,6 +76,8 @@ summary:hover { color: var(--encre); }
 #messages { flex: 1; min-height: 0; overflow: auto; }
 article { max-width: 780px; }
 article + article { margin-top: 16px; }
+.ecarte p { color: var(--tiers); text-decoration: line-through; }
+.ecarte .regle { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--second); text-decoration: none; }
 article small { display: block; margin-bottom: 2px; font-size: 13px; color: var(--tiers); }
 article p { font-size: 17px; line-height: 27px; white-space: pre-wrap; }
 article.vous p { font-size: 15px; line-height: 23px; color: var(--second); }

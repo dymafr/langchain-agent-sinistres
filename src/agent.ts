@@ -6,6 +6,7 @@ import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
+import { controleMontants } from "./montants.ts";
 import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
@@ -25,6 +26,7 @@ export const agent = createAgent({
     modeleSelonDossier, outilsSelonDroits,
     ...confidentialite,
     ...robustesse,
+    controleMontants,
   ],
 }).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut
 
