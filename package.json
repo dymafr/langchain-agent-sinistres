@@ -20,6 +20,7 @@
     "fiche": "node --env-file-if-exists=.env src/fiche.ts",
     "tri": "node --env-file-if-exists=.env src/tri.ts",
     "seuils": "node --env-file-if-exists=.env src/seuils.ts",
+    "flux": "node --env-file-if-exists=.env src/flux.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

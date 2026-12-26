@@ -28,7 +28,9 @@ export const lireContrat = tool(
        where d.reference = $1`,
       [dossier],
     );
-    return contrat ?? `Aucun contrat pour le dossier ${dossier}.`;
+    if (!contrat) return `Aucun contrat pour le dossier ${dossier}.`;
+    execution.writer?.({ type: "contrat.lu", contrat });
+    return contrat;
   },
   {
     name: "lire_contrat",
