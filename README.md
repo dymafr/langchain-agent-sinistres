@@ -51,7 +51,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run indexer` | Range un vecteur par article des conditions générales dans la base |
 | `npm run chercher "question"` | Compare la recherche par les mots et par le sens |
 | `npm run partenaire` | Lance le serveur MCP du réseau d'artisans, sur le port 4100 |
-| `npm run partenaires` | Affiche les outils de ce serveur, sans modèle |
+| `npm run partenaires` | Lit les rendez-vous de deux gestionnaires sur ce serveur, sans modèle |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle ; la base doit tourner |
 | `npm run types` | Vérifie les types |
