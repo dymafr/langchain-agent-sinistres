@@ -28,6 +28,7 @@ const description = await decrireAgent(agent);
 const calculerCout = await chargerCout();
 const contexteDe = await chargerContexte();
 const reglagesDeTrace = await chargerTraces();
+const ouvrirFil = await chargerConversations();
 /** Les gestionnaires, dès que src/contexte.ts existe. Un menu de la console remplace ici la connexion, et la console trie elle-même la liste des dossiers. En production, l'identité vient de la session vérifiée par votre serveur, et il n'envoie que les dossiers de cette personne. */
 const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
@@ -57,6 +58,13 @@ async function chargerContexte(): Promise<((identifiant: string) => Promise<unkn
 async function chargerTraces(): Promise<((dossier: string, contexte: any) => Record<string, any>) | undefined> {
   const fichier = join(RACINE, "src/traces.ts");
   return existsSync(fichier) ? (await import(fichier)).reglagesDeTrace : undefined;
+}
+
+/** Le fil de chaque gestionnaire : src/conversations.ts exporte ouvrir(armoire, gestionnaire, conversation). */
+async function chargerConversations(): Promise<((gestionnaire: string, conversation: string) => Promise<string>) | undefined> {
+  if (!existsSync(join(RACINE, "src/conversations.ts"))) return undefined;
+  const [{ ouvrir }, { armoire }] = await Promise.all([import(join(RACINE, "src/conversations.ts")), import(join(RACINE, "src/preferences.ts"))]);
+  return (gestionnaire, conversation) => ouvrir(armoire, gestionnaire, conversation);
 }
 
 /** Ce que votre agent reçoit : la déclaration de l'assuré, puis vos messages. */
@@ -128,7 +136,8 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
       reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruption.interruptionId, decision: corps.decision, montant: corps.montant, date })}
 `);
     }
-    await executer(entree, conversation, contexte, contexte && reglagesDeTrace ? reglagesDeTrace(dossier.id, contexte) : {}, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
+    const fil = gestionnaire && ouvrirFil ? await ouvrirFil(gestionnaire.identifiant, conversation) : conversation;
+    await executer(entree, fil, contexte, contexte && reglagesDeTrace ? reglagesDeTrace(dossier.id, contexte) : {}, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
     return void reponse.end();
   }
   if (requete.method === "GET") return servirFichier(pathname, reponse);

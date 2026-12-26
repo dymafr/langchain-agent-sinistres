@@ -30,6 +30,7 @@
     "longue": "node --env-file-if-exists=.env src/longue.ts",
     "preferer": "node --env-file-if-exists=.env src/preferer.ts",
     "retenir": "node --env-file-if-exists=.env src/retenir.ts",
+    "effacer": "node --env-file-if-exists=.env src/effacer.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import { MemorySaver } from "@langchain/langgraph";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
 import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
@@ -7,6 +6,7 @@ import { budget } from "./budget.ts";
 import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
+import { sauvegarde } from "./conversations.ts";
 import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
 import { historique } from "./historique.ts";
@@ -27,7 +27,7 @@ export const agent = createAgent({
     remplirFiche, demanderPiece, retenirPreference,
   ],
   contextSchema: CONTEXTE,
-  checkpointer: new MemorySaver(),
+  checkpointer: sauvegarde,
   store: armoire,
   middleware: [
     dynamicSystemPromptMiddleware<Contexte>(async (_etat, runtime) =>

@@ -32,6 +32,12 @@ export async function preferencesDe(store: BaseStore, gestionnaire: string) {
   return `\n\n# Préférences du gestionnaire\n${lignes.join("\n")}`;
 }
 
+export async function oublierPreferences(store: BaseStore, gestionnaire: string) {
+  const trouvees = await store.search(tiroir(gestionnaire));
+  for (const { key } of trouvees) await store.delete(tiroir(gestionnaire), key);
+  return trouvees.length;
+}
+
 const SUJETS = ["ordre", "longueur", "ton", "vocabulaire"] as const;
 const D_UN_DOSSIER = /ORM-\d+|FC-\d+|\d\s*(€|euros)/i;
 
