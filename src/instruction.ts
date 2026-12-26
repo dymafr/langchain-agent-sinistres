@@ -1,10 +1,14 @@
 // L'instruction d'un sinistre, étape par étape.
 import { randomUUID } from "node:crypto";
+import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  END, START, StateGraph, StateSchema, type GraphNode,
+  END, MessagesValue, START, StateGraph, StateSchema, type GraphNode,
+  type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
+import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
+import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
@@ -22,45 +26,66 @@ export const ETAT = new StateSchema({
   }).optional(),
   refus: z.array(z.string()).optional(),
   avis: z.string().optional(),
+  messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
 
-const lire: Etape = async ({ date, declaration }) => {
+const lire: Etape = async ({ dossier, date, declaration }) => {
   const fiche = await lireDeclaration(`Le ${date} : ${declaration}`);
-  return { fiche };
+  const demande = `Dossier ${dossier}, sinistre du ${date}.
+Déclaration : « ${declaration} »
+Écris ton avis pour le gestionnaire.`;
+  return { fiche, messages: [new HumanMessage(demande)] };
 };
 
+/** Appelle un outil sans passer par le modèle, et garde les deux messages. */
+async function appeler(
+  outil: StructuredToolInterface,
+  args: Record<string, string>,
+  execution: LangGraphRunnableConfig<Contexte>,
+) {
+  const appel = {
+    type: "tool_call" as const, id: randomUUID(), name: outil.name, args,
+  };
+  const resultat = await outil.invoke(appel, execution);
+  return [new AIMessage({ content: "", tool_calls: [appel] }), resultat];
+}
+
 const consulter: Etape = async ({ dossier }, execution) => {
-  const contrat = await lireContrat.invoke({ dossier }, execution);
-  return { contrat };
+  const messages = await appeler(lireContrat, { dossier }, execution);
+  return { contrat: JSON.parse(messages.at(-1).text), messages };
+};
+
+const chercher: Etape = async ({ declaration }, execution) => {
+  const question = `Qu'est-ce qui est couvert, et exclu ? ${declaration}`;
+  const messages = await appeler(chercherClause, { question }, execution);
+  return { messages };
 };
 
 const controler: Etape = ({ date, fiche, contrat }) => {
-  return { refus: motifsDeRefus(date, fiche!, contrat!) };
+  const refus = motifsDeRefus(date, fiche!, contrat!);
+  const constat = `Motifs de refus trouvés par notre code :
+${refus.join(" ") || "aucun."} Ton avis ne les contredit pas.`;
+  return { refus, messages: [new HumanMessage(constat)] };
 };
 
-const conseiller: Etape = async (etat, { context }) => {
-  const { dossier, date, declaration, refus } = etat;
-  const demande = `Dossier ${dossier}, sinistre du ${date}.
-Déclaration : « ${declaration} »
-Motifs de refus trouvés par notre code : ${refus!.join(" ") || "aucun."}
-Écris ton avis pour le gestionnaire, sans contredire ces motifs.`;
-
-  const { messages } = await agent.invoke(
-    { messages: [{ role: "user", content: demande }] },
-    { context: context!, configurable: { thread_id: randomUUID() } },
-  );
-  return { avis: messages.at(-1)!.text };
+const conseiller: Etape = async ({ messages }, { context }) => {
+  const reponse = await agent.invoke({ messages }, {
+    context: context!, configurable: { thread_id: randomUUID() },
+  });
+  return { avis: reponse.messages.at(-1)!.text };
 };
 
 export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("lire", lire)
   .addNode("consulter", consulter)
+  .addNode("chercher", chercher)
   .addNode("controler", controler)
   .addNode("conseiller", conseiller)
   .addEdge(START, "lire")
   .addEdge("lire", "consulter")
-  .addEdge("consulter", "controler")
+  .addEdge("lire", "chercher")
+  .addEdge(["consulter", "chercher"], "controler")
   .addEdge("controler", "conseiller")
   .addEdge("conseiller", END)
   .compile();
