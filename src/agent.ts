@@ -3,6 +3,7 @@ import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
 import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
 import { budget } from "./budget.ts";
+import { chercherClause } from "./clauses.ts";
 import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
@@ -24,7 +25,7 @@ export const agent = createAgent({
   systemPrompt: CONSIGNES,
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi,
-    remplirFiche, demanderPiece, retenirPreference,
+    chercherClause, remplirFiche, demanderPiece, retenirPreference,
   ],
   contextSchema: CONTEXTE,
   checkpointer: sauvegarde,

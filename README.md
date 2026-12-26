@@ -47,8 +47,9 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run boucle` | Montre chaque aller-retour entre le modèle et les outils |
 | `npm run depenses` | Affiche le temps et le coût de chaque dossier, d'après LangSmith |
 | `npm run references` | Pose à l'agent dix questions dont on connaît la réponse, et note chacune |
+| `npm run demander "question"` | Pose une question à l'agent, et affiche ses outils et ses jetons |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
-| `npm test` | Lance les tests, sans appeler de modèle |
+| `npm test` | Lance les tests, sans appeler de modèle ; la base doit tourner |
 | `npm run types` | Vérifie les types |
 
 ## Organisation
@@ -61,7 +62,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
 | `console/` | L'interface, sans framework |
 | `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
-| `donnees/` | Les dossiers de sinistre, les plans des logements et la base des contrats |
+| `donnees/` | Les dossiers de sinistre, les plans des logements, la base des contrats et les conditions générales |
 | `tests/` | Les tests du code fourni |
 
 La branche `depart` contient le projet sans agent. Chaque branche `chapitre-…` contient le code à la fin de ce chapitre.

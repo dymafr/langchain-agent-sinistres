@@ -14,6 +14,8 @@ Quatre phrases au plus.
 Réponds seulement à cette question, en une phrase.
 
 # Règles
+- Pour ce qui est couvert, exclu ou limité, cherche la clause,
+  et cite son article. Aucune clause ne répond : dis-le.
 - Un contrat ne couvre pas un sinistre survenu après sa fin.
 - S'il manque une information, dis laquelle, sans la deviner.
 - Ne calcule aucun montant d'indemnité.
