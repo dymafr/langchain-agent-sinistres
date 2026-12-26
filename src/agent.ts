@@ -11,7 +11,9 @@ import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
 import { historique } from "./historique.ts";
 import { controleMontants } from "./montants.ts";
-import { armoire, preferencesDe } from "./preferences.ts";
+import {
+  armoire, preferencesDe, retenirPreference,
+} from "./preferences.ts";
 import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
@@ -22,7 +24,7 @@ export const agent = createAgent({
   systemPrompt: CONSIGNES,
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi,
-    remplirFiche, demanderPiece,
+    remplirFiche, demanderPiece, retenirPreference,
   ],
   contextSchema: CONTEXTE,
   checkpointer: new MemorySaver(),
