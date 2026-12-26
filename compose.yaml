@@ -1,0 +1,13 @@
+# La base des contrats d'Ormelune, pour le développement. docker compose up -d --wait
+services:
+  base:
+    image: postgres:19
+    environment:
+      POSTGRES_DB: ormelune
+      POSTGRES_PASSWORD: local
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["./donnees/base:/docker-entrypoint-initdb.d:ro"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "ormelune", "-h", "127.0.0.1"]
+      interval: 2s
+      retries: 30

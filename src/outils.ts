@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { tool } from "langchain";
 import * as z from "zod";
+import { interroger } from "./base.ts";
 
 const REFERENCE = z.object({
   dossier: z.string().describe("Référence du dossier : ORM-0000"),
@@ -15,7 +16,18 @@ async function chercher(fichier: string, dossier: string) {
 }
 
 export const lireContrat = tool(
-  ({ dossier }) => chercher("contrats.json", dossier),
+  async ({ dossier }) => {
+    const [contrat] = await interroger(
+      `select c.numero as contrat, c.formule, c.garanties,
+         to_char(c.fin, 'YYYY-MM-DD') as valable_jusqu_au,
+         c.franchise as franchise_en_euros,
+         c.plafond as plafond_en_euros
+       from dossiers d join contrats c on c.numero = d.contrat
+       where d.reference = $1`,
+      [dossier],
+    );
+    return contrat ?? `Aucun contrat pour le dossier ${dossier}.`;
+  },
   {
     name: "lire_contrat",
     description: `Lit le contrat de l'assuré :
@@ -38,11 +50,15 @@ export const lireSuivi = tool(
 
 export const trouverDossier = tool(
   async ({ nom }) => {
-    const texte = await readFile("donnees/dossiers.json", "utf8");
-    const dossiers: { id: string; assure: string }[] = JSON.parse(texte);
-    const trouves = dossiers.filter((d) => d.assure.includes(nom));
-    if (!trouves.length) return `Aucun dossier au nom de ${nom}.`;
-    return trouves.map((d) => d.id).join(", ");
+    const dossiers = await interroger(
+      `select d.reference, c.assure, d.titre
+       from dossiers d join contrats c on c.numero = d.contrat
+       where c.assure ilike '%' || $1 || '%'
+       order by d.reference limit 10`,
+      [nom],
+    );
+    if (!dossiers.length) return `Aucun dossier au nom de ${nom}.`;
+    return dossiers;
   },
   {
     name: "trouver_dossier",

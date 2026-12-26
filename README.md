@@ -17,6 +17,17 @@ cp .env.example .env   # puis collez votre clé dans .env
 npm run verifier
 ```
 
+## La base des contrats
+
+À partir du chapitre 3, l'agent lit une base PostgreSQL. Elle tourne dans Docker :
+
+```bash
+docker compose up -d --wait   # la créer, ou la relancer
+docker compose down -v        # la supprimer, avec ses données
+```
+
+`docker compose up` recrée les tables et les 50 000 contrats fictifs à partir de `donnees/base/`.
+
 ## Lancer
 
 | Commande | Effet |
@@ -43,7 +54,8 @@ npm run verifier
 | `src/fourni/adaptateur.ts` | La traduction du flux de LangChain en événements |
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
 | `console/` | L'interface, sans framework |
-| `donnees/` | Les dossiers de sinistre et les plans des logements |
+| `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
+| `donnees/` | Les dossiers de sinistre, les plans des logements et la base des contrats |
 | `tests/` | Les tests du code fourni |
 
 La branche `depart` contient le projet sans agent. Chaque branche `chapitre-…` contient le code à la fin de ce chapitre.
