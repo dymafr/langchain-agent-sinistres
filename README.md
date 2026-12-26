@@ -29,6 +29,7 @@ npm run verifier
 | `npm run reglages` | Essaie trois réglages sur la même demande |
 | `npm run pieces` | Fait lire une photo et une facture au modèle |
 | `npm run cout` | Mesure le coût de trois déclarations, et l'estime pour mille |
+| `npm run boucle` | Montre chaque aller-retour entre le modèle et les outils |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle |
 | `npm run types` | Vérifie les types |

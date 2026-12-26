@@ -4,7 +4,7 @@ import { tool } from "langchain";
 import * as z from "zod";
 
 const REFERENCE = z.object({
-  dossier: z.string().describe("Référence du dossier : ORM-2041"),
+  dossier: z.string().describe("Référence du dossier : ORM-0000"),
 });
 
 async function chercher(fichier: string, dossier: string) {
@@ -33,6 +33,24 @@ export const lireSuivi = tool(
 état, pièces reçues et pièces attendues.
 À utiliser pour savoir ce qui manque.`,
     schema: REFERENCE,
+  },
+);
+
+export const trouverDossier = tool(
+  async ({ nom }) => {
+    const texte = await readFile("donnees/dossiers.json", "utf8");
+    const dossiers: { id: string; assure: string }[] = JSON.parse(texte);
+    const trouves = dossiers.filter((d) => d.assure.includes(nom));
+    if (!trouves.length) return `Aucun dossier au nom de ${nom}.`;
+    return trouves.map((d) => d.id).join(", ");
+  },
+  {
+    name: "trouver_dossier",
+    description: `Trouve les dossiers d'un assuré par son nom.
+À utiliser si l'on ne donne pas la référence.`,
+    schema: z.object({
+      nom: z.string().describe("Nom de famille seul, sans Mme ni M."),
+    }),
   },
 );
 

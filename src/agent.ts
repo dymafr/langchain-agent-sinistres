@@ -1,6 +1,6 @@
 import { createAgent } from "langchain";
 import { modele } from "./modele.ts";
-import { lireContrat, lireSuivi } from "./outils.ts";
+import { lireContrat, lireSuivi, trouverDossier } from "./outils.ts";
 
 const CONSIGNES = `Tu instruis les sinistres d'Ormelune,
 un assureur habitation.
@@ -17,7 +17,7 @@ Réponds en français, sans mise en forme.`;
 export const agent = createAgent({
   model: modele,
   systemPrompt: CONSIGNES,
-  tools: [lireContrat, lireSuivi],
+  tools: [trouverDossier, lireContrat, lireSuivi],
 });
 
 // npm run agent : une question dans le terminal, sans la console.
