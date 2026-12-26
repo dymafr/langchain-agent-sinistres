@@ -3,7 +3,8 @@
     "dossier": "ORM-2041",
     "etat": "En attente de pièces",
     "recues": ["Photo de la cuisine", "Facture du plombier"],
-    "attendues": ["Devis de remise en état du parquet"]
+    "attendues": ["Devis de remise en état du parquet"],
+    "note": "Rappeler Mme Valmont au 06 39 98 12 34, après 18 h."
   },
   {
     "dossier": "ORM-2063",

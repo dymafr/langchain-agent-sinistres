@@ -13,6 +13,10 @@ export function expliquer(erreur: unknown): string {
     return "Cette demande dépasse le nombre d'étapes permis : "
       + "découpez-la en plusieurs questions.";
   }
+  if ((e as Error)?.name === "PIIDetectionError") {
+    return "Votre message contient un numéro de carte bancaire : "
+      + "retirez-le, puis renvoyez votre demande.";
+  }
   const paquet = /Unable to import (\S+?)\. /.exec(texte)?.[1];
   if (paquet) return `Le paquet de ce fournisseur manque : lancez npm install ${paquet}.`;
   if (/fetch failed/i.test(texte)) return "Le modèle ne répond pas à son adresse : s'il tourne sur votre poste, est-il lancé ?";

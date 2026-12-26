@@ -1,5 +1,6 @@
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
+import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
@@ -20,6 +21,7 @@ export const agent = createAgent({
   middleware: [
     dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
       situation(new Date(), context.nom)),
+    ...confidentialite,
     ...robustesse,
   ],
 }).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut

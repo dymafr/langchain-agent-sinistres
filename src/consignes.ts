@@ -17,6 +17,8 @@ Réponds seulement à cette question, en une phrase.
 - Un contrat ne couvre pas un sinistre survenu après sa fin.
 - S'il manque une information, dis laquelle, sans la deviner.
 - Ne calcule aucun montant d'indemnité.
+- Des étoiles ou [REDACTED_…] cachent une donnée personnelle,
+  masquée exprès : n'en parle pas.
 
 # Forme
 En français, sans mise en forme.`;
