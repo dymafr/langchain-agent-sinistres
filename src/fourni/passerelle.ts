@@ -26,6 +26,9 @@ const SANS_AGENT = "src/agent.ts n'exporte pas encore de constante agent.";
 const { agent, erreur: erreurAgent } = await chargerAgent();
 const description = await decrireAgent(agent);
 const calculerCout = await chargerCout();
+const contexteDe = await chargerContexte();
+/** Les gestionnaires, dès que src/contexte.ts existe. Un menu de la console remplace ici la connexion, et la console trie elle-même la liste des dossiers. En production, l'identité vient de la session vérifiée par votre serveur, et il n'envoie que les dossiers de cette personne. */
+const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
 async function chargerAgent(): Promise<{ agent: any; erreur?: string }> {
   try {
@@ -43,6 +46,12 @@ async function chargerCout(): Promise<CalculerCout | undefined> {
   return existsSync(fichier) ? (await import(fichier)).calculerCout : undefined;
 }
 
+/** Ce que l'agent sait du gestionnaire connecté : src/contexte.ts exporte contexteDe(identifiant). */
+async function chargerContexte(): Promise<((identifiant: string) => Promise<unknown>) | undefined> {
+  const fichier = join(RACINE, "src/contexte.ts");
+  return existsSync(fichier) ? (await import(fichier)).contexteDe : undefined;
+}
+
 /** Ce que votre agent reçoit : la déclaration de l'assuré, puis vos messages. */
 const presenter = (d: Dossier) => `Dossier ${d.id}, ${d.titre.toLowerCase()}.\nDéclaré par : ${d.assure}, ${d.lieu}.\nDate du sinistre : ${d.date}.\n\nDéclaration : « ${d.declaration} »`;
 
@@ -54,7 +63,7 @@ function construireReprise({ decision, montant, interruption }: any) {
 }
 
 /** Lit le flux de l'agent, et envoie chaque événement à la console, avec son heure en millisecondes depuis le départ. */
-async function executer(entree: unknown, conversation: string, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
+async function executer(entree: unknown, conversation: string, context: unknown, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
   const depart = performance.now();
   const envoyer = (e: Evenement) => ecrire({ t: Math.round(performance.now() - depart), ...e });
   if (!agent) return envoyer({ type: "execution.fin", statut: "erreur", erreur: erreurAgent ?? SANS_AGENT });
@@ -63,6 +72,7 @@ async function executer(entree: unknown, conversation: string, ecrire: (e: Evene
     const traduire = creerAdaptateur(description?.etapes);
     const flux = await agent.stream(entree, {
       configurable: { thread_id: conversation },
+      ...(context !== undefined && { context }),
       streamMode: [...MODES],
       subgraphs: true,
       callbacks: [creerSuivi(envoyer, calculerCout)],
@@ -86,12 +96,15 @@ async function executer(entree: unknown, conversation: string, ecrire: (e: Evene
 async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
   const { pathname } = new URL(requete.url ?? "/", "http://localhost");
   if (requete.method === "GET" && pathname === "/api/console") {
-    return envoyerJson(reponse, 200, { version, demarrage, dossiers: dossiers.map((d) => ({ ...d, message: presenter(d) })), plans, agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT });
+    return envoyerJson(reponse, 200, { version, demarrage, dossiers: dossiers.map((d) => ({ ...d, message: presenter(d) })), plans, gestionnaires, agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT });
   }
   if (requete.method === "POST" && pathname.startsWith("/api/")) {
     const corps = await lireCorps(requete);
     const dossier = dossiers.find((d) => d.id === corps?.dossierId);
     if (!dossier) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." });
+    const gestionnaire = gestionnaires.find((g) => g.identifiant === (corps.gestionnaire ?? gestionnaires[0]?.identifiant));
+    if (gestionnaires.length && !gestionnaire?.dossiers.includes(dossier.id)) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." }); // la même réponse : elle ne dit pas que le dossier existe
+    const contexte = gestionnaire && await contexteDe!(gestionnaire.identifiant);
     const conversation = corps.conversation ?? randomUUID();
     let entree: unknown;
     if (pathname === "/api/lancer") entree = { messages: [{ role: "user", content: presenter(dossier) }] };
@@ -107,7 +120,7 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
       reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruption.interruptionId, decision: corps.decision, montant: corps.montant, date })}
 `);
     }
-    await executer(entree, conversation, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
+    await executer(entree, conversation, contexte, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
     return void reponse.end();
   }
   if (requete.method === "GET") return servirFichier(pathname, reponse);

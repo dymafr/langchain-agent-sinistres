@@ -32,7 +32,10 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .barre nav button[aria-current] { background: #dfe8f6; color: var(--accent); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: #b4bfcc; }
 .point.cours { background: var(--accent); } .point.termine { background: #57a86c; } .point.erreur { background: var(--rouge); }
-.version { margin-top: auto; display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--filet); border-radius: 10px; background: var(--blanc); font-size: 13px; }
+.connexion { margin-top: auto; }
+.connexion label { display: block; margin: 0 0 6px 2px; font-size: 13px; color: var(--second); }
+.connexion select { width: 100%; padding: 9px 10px; margin-bottom: 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--blanc); color: inherit; font: inherit; font-weight: 500; }
+.version { display: flex; justify-content: space-between; padding: 12px; border: 1px solid var(--filet); border-radius: 10px; background: var(--blanc); font-size: 13px; }
 
 /* En-tête */
 .panneau { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: var(--blanc); border: 1px solid var(--filet); border-radius: 14px; box-shadow: 0 1px 2px rgba(20,32,50,.04), 0 12px 32px -20px rgba(20,32,50,.18); }

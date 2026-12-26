@@ -22,10 +22,11 @@ Réponds seulement à cette question, en une phrase.
 En français, sans mise en forme.`;
 
 // Ce qui change d'une demande à l'autre.
-export function situation(maintenant: Date) {
+export function situation(maintenant: Date, nom: string) {
   const jour = maintenant.toLocaleDateString("fr-FR", {
     dateStyle: "long",
     timeZone: "Europe/Paris",
   });
-  return `\n\n# Situation\nNous sommes le ${jour}.`;
+  return `\n\n# Situation\nNous sommes le ${jour}.
+Tu réponds à ${nom}, gestionnaire.`;
 }

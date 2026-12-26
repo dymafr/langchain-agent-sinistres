@@ -2,10 +2,12 @@
 import {
   HumanMessage, SystemMessage, type BaseMessage, type StructuredTool,
 } from "langchain";
+import { contexteDe } from "./contexte.ts";
 import { modele } from "./modele.ts";
 import { lireContrat, lireSuivi, trouverDossier } from "./outils.ts";
 
 const outils: StructuredTool[] = [trouverDossier, lireContrat, lireSuivi];
+const context = await contexteDe("k.haddad");
 const modeleOutille = modele.bindTools(outils);
 
 const messages: BaseMessage[] = [
@@ -27,7 +29,7 @@ for (let tour = 1; tour <= 5; tour++) {
   for (const appel of reponse.tool_calls) {
     const outil = outils.find((o) => o.name === appel.name);
     if (!outil) throw new Error(`Outil inconnu : ${appel.name}`);
-    const resultat = await outil.invoke(appel);
+    const resultat = await outil.invoke(appel, { context });
     messages.push(resultat);
     console.log("Demande :", appel.name, appel.args);
     console.log("Résultat :", resultat.content);

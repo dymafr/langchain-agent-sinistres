@@ -12,10 +12,13 @@ const icone = (nom) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${
 const STATUTS = { pret: "Prêt", cours: "En cours", termine: "Terminé", erreur: "Erreur" };
 const $ = (id) => document.getElementById(id);
 
-let serveur = null, choisi = null, horloge = 0, partiA = 0;
+let serveur = null, choisi = null, connecte = null, horloge = 0, partiA = 0;
 const etats = new Map(); // un état par dossier : changer de dossier ne perd rien
 const dossier = () => serveur.dossiers.find((d) => d.id === choisi);
-const etat = () => etats.get(choisi);
+const etat = () => etats.get(cle(choisi));
+/** Les dossiers du gestionnaire connecté ; tous, tant que le projet ne connaît pas de gestionnaires. */
+const suivis = () => { const g = serveur.gestionnaires?.find((x) => x.identifiant === connecte); return g ? serveur.dossiers.filter((d) => g.dossiers.includes(d.id)) : serveur.dossiers; };
+const cle = (d) => (connecte ? `${connecte} ${d}` : d); // un état par gestionnaire et par dossier
 const occupe = () => [...etats.values()].some((e) => e.statut === "cours");
 
 /* ---------- Dessin : chaque zone n'est réécrite que si son contenu change ---------- */
@@ -29,7 +32,8 @@ const puce = (statut) => `<span class="puce ${statut}">${STATUTS[statut]}</span>
 
 function dessiner() {
   const d = dossier(), e = etat();
-  poser("dossiers", serveur.dossiers.map((x) => `<button data-dossier="${x.id}" ${x.id === choisi ? 'aria-current="page"' : ""}><span class="mono">${x.id}</span><i class="point ${etats.get(x.id).statut}" title="${STATUTS[etats.get(x.id).statut]}"></i><small>${net(x.titre)}</small></button>`).join(""));
+  poser("dossiers", suivis().map((x) => `<button data-dossier="${x.id}" ${x.id === choisi ? 'aria-current="page"' : ""}><span class="mono">${x.id}</span><i class="point ${etats.get(cle(x.id)).statut}" title="${STATUTS[etats.get(cle(x.id)).statut]}"></i><small>${net(x.titre)}</small></button>`).join(""));
+  poser("connexion", serveur.gestionnaires?.length ? `<label for="gestionnaire">Connecté</label><select id="gestionnaire"${occupe() ? " disabled" : ""}>${serveur.gestionnaires.map((g) => `<option value="${g.identifiant}"${g.identifiant === connecte ? " selected" : ""}>${net(g.nom)}</option>`).join("")}</select>` : "");
   poser("version", `<b>agent-sinistres</b><span class="mono">v${serveur.version.replace(/\.0$/, "")}</span>`);
   poser("titre", `<p class="fil">Dossiers / <span class="mono">${d.id}</span></p><h1>${net(d.titre)}</h1>`);
   poser("statut", puce(e.statut));
@@ -113,7 +117,7 @@ async function demander(chemin, corps = {}) {
   horloge = 0;
   dessiner();
   try {
-    const reponse = await fetch(`/api/${chemin}`, { method: "POST", body: JSON.stringify({ dossierId, conversation: e.conversation, ...corps }) });
+    const reponse = await fetch(`/api/${chemin}`, { method: "POST", body: JSON.stringify({ dossierId, ...(connecte && { gestionnaire: connecte }), conversation: e.conversation, ...corps }) });
     if (!reponse.ok) throw new Error((await reponse.json()).erreur);
     e.conversation = reponse.headers.get("x-conversation");
     let reste = "";
@@ -139,8 +143,14 @@ document.addEventListener("click", (c) => {
   choisi = id;
   dessiner();
 });
+document.addEventListener("change", (c) => {
+  if (c.target.id !== "gestionnaire") return;
+  connecte = c.target.value;
+  preparer();
+  dessiner();
+});
 $("lancer").addEventListener("click", () => {
-  etats.set(choisi, nouvelEtat());
+  etats.set(cle(choisi), nouvelEtat());
   demander("lancer");
 });
 $("question").addEventListener("submit", (c) => {
@@ -155,9 +165,14 @@ async function charger() {
   const recu = await (await fetch("/api/console")).json();
   if (serveur?.demarrage === recu.demarrage) return;
   serveur = recu; // la passerelle a redémarré : le code de l'agent a changé
-  for (const d of serveur.dossiers) if (!etats.has(d.id)) etats.set(d.id, nouvelEtat());
-  choisi ??= serveur.dossiers[0].id;
+  if (!serveur.gestionnaires?.some((g) => g.identifiant === connecte)) connecte = serveur.gestionnaires?.[0]?.identifiant ?? null;
+  preparer();
   dessiner();
+}
+/** Un état pour chaque dossier affiché, et un dossier choisi parmi eux. */
+function preparer() {
+  for (const d of suivis()) if (!etats.has(cle(d.id))) etats.set(cle(d.id), nouvelEtat());
+  if (!suivis().some((d) => d.id === choisi)) choisi = suivis()[0].id;
 }
 // npm run console relance la passerelle à chaque enregistrement : la console relit alors la configuration de l'agent.
 setInterval(() => { if (serveur && !occupe()) charger().catch(() => {}); }, 1000);

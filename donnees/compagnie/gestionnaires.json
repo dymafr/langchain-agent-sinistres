@@ -1,0 +1,12 @@
+[
+  {
+    "identifiant": "c.dumont",
+    "nom": "Claire Dumont",
+    "dossiers": ["ORM-2041", "ORM-2058"]
+  },
+  {
+    "identifiant": "k.haddad",
+    "nom": "Karim Haddad",
+    "dossiers": ["ORM-2063"]
+  }
+]

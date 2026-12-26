@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { tool } from "langchain";
 import * as z from "zod";
+import { verifierAcces, type Execution } from "./contexte.ts";
 import { modele } from "./modele.ts";
 
 export const FICHE = z.object({
@@ -31,7 +32,8 @@ async function piecesDuLogement(dossier: string): Promise<string[]> {
 }
 
 export const remplirFiche = tool(
-  async ({ dossier, ...fiche }) => {
+  async ({ dossier, ...fiche }, execution: Execution) => {
+    verifierAcces(dossier, execution);
     const pieces = await piecesDuLogement(dossier);
     const inconnue = fiche.zones.find((z) => !pieces.includes(z.piece));
     if (inconnue) {

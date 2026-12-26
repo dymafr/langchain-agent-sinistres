@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { tool } from "langchain";
 import * as z from "zod";
 import { interroger } from "./base.ts";
+import { contexteDe, verifierAcces, type Execution } from "./contexte.ts";
 
 const REFERENCE = z.object({
   dossier: z.string().describe("Référence du dossier : ORM-0000"),
@@ -16,7 +17,8 @@ async function chercher(fichier: string, dossier: string) {
 }
 
 export const lireContrat = tool(
-  async ({ dossier }) => {
+  async ({ dossier }, execution: Execution) => {
+    verifierAcces(dossier, execution);
     const [contrat] = await interroger(
       `select c.numero as contrat, c.formule, c.garanties,
          to_char(c.fin, 'YYYY-MM-DD') as valable_jusqu_au,
@@ -38,7 +40,10 @@ formule, garanties, franchise et plafond.
 );
 
 export const lireSuivi = tool(
-  ({ dossier }) => chercher("suivi.json", dossier),
+  ({ dossier }, execution: Execution) => {
+    verifierAcces(dossier, execution);
+    return chercher("suivi.json", dossier);
+  },
   {
     name: "lire_suivi",
     description: `Lit l'avancement d'un dossier :
@@ -49,15 +54,18 @@ export const lireSuivi = tool(
 );
 
 export const trouverDossier = tool(
-  async ({ nom }) => {
+  async ({ nom }, { context }: Execution) => {
     const dossiers = await interroger(
       `select d.reference, c.assure, d.titre
        from dossiers d join contrats c on c.numero = d.contrat
        where c.assure ilike '%' || $1 || '%'
+         and d.reference = any($2)
        order by d.reference limit 10`,
-      [nom],
+      [nom, context.dossiers],
     );
-    if (!dossiers.length) return `Aucun dossier au nom de ${nom}.`;
+    if (!dossiers.length) {
+      return `Aucun dossier au nom de ${nom} parmi ceux de ce gestionnaire.`;
+    }
     return dossiers;
   },
   {
@@ -70,7 +78,22 @@ export const trouverDossier = tool(
   },
 );
 
+export const mesDossiers = tool(
+  (_, { context }: Execution) => interroger(
+    `select d.reference, c.assure, d.titre
+     from dossiers d join contrats c on c.numero = d.contrat
+     where d.reference = any($1) order by d.reference`,
+    [context.dossiers],
+  ),
+  {
+    name: "mes_dossiers",
+    description: "Liste les dossiers du gestionnaire connecté.",
+    schema: z.object({}),
+  },
+);
+
 // node src/outils.ts : un essai sans modèle.
 if (import.meta.main) {
-  console.log(await lireContrat.invoke({ dossier: "ORM-2041" }));
+  const context = await contexteDe("c.dumont");
+  console.log(await lireContrat.invoke({ dossier: "ORM-2041" }, { context }));
 }
