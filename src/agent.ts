@@ -11,6 +11,7 @@ import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
 import { historique } from "./historique.ts";
 import { controleMontants } from "./montants.ts";
+import { armoire, preferencesDe } from "./preferences.ts";
 import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
@@ -25,9 +26,11 @@ export const agent = createAgent({
   ],
   contextSchema: CONTEXTE,
   checkpointer: new MemorySaver(),
+  store: armoire,
   middleware: [
-    dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
-      situation(new Date(), context.nom)),
+    dynamicSystemPromptMiddleware<Contexte>(async (_etat, runtime) =>
+      situation(new Date(), runtime.context.nom)
+        + await preferencesDe(runtime.store!, runtime.context.identifiant)),
     modeleSelonDossier, outilsSelonDroits,
     historique,
     ...confidentialite,
