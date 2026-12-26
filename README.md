@@ -28,6 +28,10 @@ docker compose down -v        # la supprimer, avec ses données
 
 `docker compose up` recrée les tables et les 50 000 contrats fictifs à partir de `donnees/base/`.
 
+## Le suivi dans LangSmith
+
+À partir du chapitre 6, chaque demande laisse une trace dans LangSmith. Créez une clé dans votre compte, remplissez les lignes `LANGSMITH_` du fichier `.env`, puis passez `LANGSMITH_TRACING` à `true`.
+
 ## Lancer
 
 | Commande | Effet |
