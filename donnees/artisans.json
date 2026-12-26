@@ -1,0 +1,26 @@
+[
+  {
+    "nom": "Parquets du Lierre",
+    "metier": "parqueteur",
+    "communes": ["Rochebrune", "Valserre"],
+    "creneaux": ["2027-01-05 à 9 h", "2027-01-07 à 14 h"]
+  },
+  {
+    "nom": "Parquets Vauclerin",
+    "metier": "parqueteur",
+    "communes": ["Valserre"],
+    "creneaux": ["2027-01-04 à 10 h"]
+  },
+  {
+    "nom": "Plomberie Hauteville",
+    "metier": "plombier",
+    "communes": ["Rochebrune"],
+    "creneaux": ["2026-12-28 à 8 h 30", "2026-12-29 à 11 h"]
+  },
+  {
+    "nom": "Vitrerie Marlin",
+    "metier": "vitrier",
+    "communes": ["Rochebrune", "Valserre"],
+    "creneaux": ["2026-12-28 à 16 h"]
+  }
+]

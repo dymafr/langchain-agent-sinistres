@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
+import { outilsArtisans } from "./artisans.ts";
 import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
 import { budget } from "./budget.ts";
 import { controleCitations } from "./citations.ts";
@@ -27,6 +28,7 @@ export const agent = createAgent({
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi,
     chercherClause, remplirFiche, demanderPiece, retenirPreference,
+    ...await outilsArtisans(),
   ],
   contextSchema: CONTEXTE,
   checkpointer: sauvegarde,

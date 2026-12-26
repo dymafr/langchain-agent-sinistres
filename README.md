@@ -50,6 +50,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run demander "question"` | Pose une question à l'agent, et affiche ses outils et ses jetons |
 | `npm run indexer` | Range un vecteur par article des conditions générales dans la base |
 | `npm run chercher "question"` | Compare la recherche par les mots et par le sens |
+| `npm run partenaire` | Lance le serveur MCP du réseau d'artisans, sur le port 4100 |
+| `npm run partenaires` | Affiche les outils de ce serveur, sans modèle |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle ; la base doit tourner |
 | `npm run types` | Vérifie les types |
@@ -62,6 +64,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/passerelle.ts` | Le serveur : il appelle l'agent et envoie ses événements à la console |
 | `src/fourni/adaptateur.ts` | La traduction du flux de LangChain en événements |
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
+| `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
 | `console/` | L'interface, sans framework |
 | `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
 | `donnees/` | Les dossiers de sinistre, les plans des logements, la base des contrats et les conditions générales |
