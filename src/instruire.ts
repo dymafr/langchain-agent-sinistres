@@ -1,10 +1,22 @@
 // npm run instruire ORM-2041 : l'instruction d'un dossier, dans le terminal.
 import { readFile } from "node:fs/promises";
+import { reseau } from "./artisans.ts";
+import { contexteDe } from "./contexte.ts";
 import { instruction } from "./instruction.ts";
 
 const [dossier = "ORM-2041"] = process.argv.slice(2);
 const texte = await readFile("donnees/declarations.json", "utf8");
-const { date, declaration } = JSON.parse(texte)[dossier];
+const { gestionnaire, date, declaration } = JSON.parse(texte)[dossier];
 
-const etat = await instruction.invoke({ dossier, date, declaration });
-console.dir(etat, { depth: null });
+const flux = await instruction.stream(
+  { dossier, date, declaration },
+  { context: await contexteDe(gestionnaire), streamMode: "updates" },
+);
+for await (const morceau of flux) {
+  for (const [etape, ajout] of Object.entries(morceau)) {
+    console.log(`${etape} : ${Object.keys(ajout).join(", ")}`);
+    if (ajout.refus?.length) console.log(ajout.refus);
+    if (ajout.avis) console.log(ajout.avis);
+  }
+}
+await reseau.close(); // sinon, le programme ne rend pas la main
