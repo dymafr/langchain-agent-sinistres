@@ -1,4 +1,5 @@
 // npm run flux : la réponse et les étapes, au fur et à mesure.
+import { randomUUID } from "node:crypto";
 import { AIMessageChunk } from "langchain";
 import { agent } from "./agent.ts";
 import { contexteDe } from "./contexte.ts";
@@ -13,6 +14,7 @@ const flux = await agent.stream(
   { messages: [{ role: "user", content: declaration }] },
   {
     context: await contexteDe("c.dumont"),
+    configurable: { thread_id: randomUUID() },
     streamMode: ["updates", "custom", "messages"],
     signal: AbortSignal.timeout(limite),
   },

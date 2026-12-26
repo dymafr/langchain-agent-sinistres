@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { MemorySaver } from "@langchain/langgraph";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
 import { modeleSelonDossier, outilsSelonDroits } from "./aiguillage.ts";
@@ -21,6 +23,7 @@ export const agent = createAgent({
     remplirFiche, demanderPiece,
   ],
   contextSchema: CONTEXTE,
+  checkpointer: new MemorySaver(),
   middleware: [
     dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
       situation(new Date(), context.nom)),
@@ -37,7 +40,10 @@ if (import.meta.main) {
   const declaration = "Le flexible sous l'évier a lâché cette nuit. La cuisine est inondée.";
   const resultat = await agent.invoke(
     { messages: [{ role: "user", content: declaration }] },
-    { context: await contexteDe("c.dumont") },
+    {
+      context: await contexteDe("c.dumont"),
+      configurable: { thread_id: randomUUID() },
+    },
   );
   console.log(resultat.messages.at(-1)?.text);
 }

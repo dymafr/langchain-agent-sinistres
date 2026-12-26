@@ -26,6 +26,7 @@
     "moments": "node --env-file-if-exists=.env src/moments.ts",
     "pannes": "node --env-file-if-exists=.env src/pannes.ts",
     "masquer": "node --env-file-if-exists=.env src/masquer.ts",
+    "memoire": "node --env-file-if-exists=.env src/memoire.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

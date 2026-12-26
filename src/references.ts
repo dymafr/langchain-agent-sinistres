@@ -1,4 +1,5 @@
 // npm run references : dix questions dont on connaît la réponse.
+import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "langsmith";
 import { evaluate } from "langsmith/evaluation";
@@ -27,7 +28,10 @@ if (!(await client.hasDataset({ datasetName: NOM }))) {
 async function repondre({ question, gestionnaire }: Entree) {
   const { messages } = await agent.invoke(
     { messages: [{ role: "user", content: question }] },
-    { context: await contexteDe(gestionnaire) },
+    {
+      context: await contexteDe(gestionnaire),
+      configurable: { thread_id: randomUUID() },
+    },
   );
   return { reponse: messages.at(-1)!.text };
 }
