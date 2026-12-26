@@ -27,6 +27,7 @@ const { agent, erreur: erreurAgent } = await chargerAgent();
 const description = await decrireAgent(agent);
 const calculerCout = await chargerCout();
 const contexteDe = await chargerContexte();
+const reglagesDeTrace = await chargerTraces();
 /** Les gestionnaires, dès que src/contexte.ts existe. Un menu de la console remplace ici la connexion, et la console trie elle-même la liste des dossiers. En production, l'identité vient de la session vérifiée par votre serveur, et il n'envoie que les dossiers de cette personne. */
 const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
@@ -52,6 +53,12 @@ async function chargerContexte(): Promise<((identifiant: string) => Promise<unkn
   return existsSync(fichier) ? (await import(fichier)).contexteDe : undefined;
 }
 
+/** Les étiquettes du suivi : src/traces.ts exporte reglagesDeTrace(dossier, contexte). */
+async function chargerTraces(): Promise<((dossier: string, contexte: any) => Record<string, any>) | undefined> {
+  const fichier = join(RACINE, "src/traces.ts");
+  return existsSync(fichier) ? (await import(fichier)).reglagesDeTrace : undefined;
+}
+
 /** Ce que votre agent reçoit : la déclaration de l'assuré, puis vos messages. */
 const presenter = (d: Dossier) => `Dossier ${d.id}, ${d.titre.toLowerCase()}.\nDéclaré par : ${d.assure}, ${d.lieu}.\nDate du sinistre : ${d.date}.\n\nDéclaration : « ${d.declaration} »`;
 
@@ -63,7 +70,7 @@ function construireReprise({ decision, montant, interruption }: any) {
 }
 
 /** Lit le flux de l'agent, et envoie chaque événement à la console, avec son heure en millisecondes depuis le départ. */
-async function executer(entree: unknown, conversation: string, context: unknown, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
+async function executer(entree: unknown, conversation: string, context: unknown, trace: Record<string, any>, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
   const depart = performance.now();
   const envoyer = (e: Evenement) => ecrire({ t: Math.round(performance.now() - depart), ...e });
   if (!agent) return envoyer({ type: "execution.fin", statut: "erreur", erreur: erreurAgent ?? SANS_AGENT });
@@ -71,11 +78,12 @@ async function executer(entree: unknown, conversation: string, context: unknown,
   try {
     const traduire = creerAdaptateur(description?.etapes);
     const flux = await agent.stream(entree, {
+      ...trace,
       configurable: { thread_id: conversation },
       ...(context !== undefined && { context }),
       streamMode: [...MODES],
       subgraphs: true,
-      callbacks: [creerSuivi(envoyer, calculerCout)],
+      callbacks: [creerSuivi(envoyer, calculerCout), ...(trace.callbacks ?? [])],
       signal,
     });
     let enAttente = false;
@@ -120,7 +128,7 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
       reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruption.interruptionId, decision: corps.decision, montant: corps.montant, date })}
 `);
     }
-    await executer(entree, conversation, contexte, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
+    await executer(entree, conversation, contexte, contexte && reglagesDeTrace ? reglagesDeTrace(dossier.id, contexte) : {}, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
     return void reponse.end();
   }
   if (requete.method === "GET") return servirFichier(pathname, reponse);
