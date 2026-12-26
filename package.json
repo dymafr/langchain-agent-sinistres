@@ -27,6 +27,7 @@
     "pannes": "node --env-file-if-exists=.env src/pannes.ts",
     "masquer": "node --env-file-if-exists=.env src/masquer.ts",
     "memoire": "node --env-file-if-exists=.env src/memoire.ts",
+    "longue": "node --env-file-if-exists=.env src/longue.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

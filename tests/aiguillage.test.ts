@@ -24,3 +24,9 @@ test("une fuite sans blessé, ou aucune fiche : le modèle courant", () => {
   assert.equal(estDelicat(avecFiche("Eau", null)), false);
   assert.equal(estDelicat([new HumanMessage("Un vol ? Un incendie ?")]), false);
 });
+
+test("la fiche résumée, le dossier reste délicat", () => {
+  const resume = [new HumanMessage("Résumé : vol au bureau, ORM-2063.")];
+  assert.equal(estDelicat(resume, true), true);
+  assert.equal(estDelicat(avecFiche("Eau", null), true), false);
+});

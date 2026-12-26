@@ -9,6 +9,7 @@ import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
+import { historique } from "./historique.ts";
 import { controleMontants } from "./montants.ts";
 import { robustesse } from "./robustesse.ts";
 import {
@@ -28,6 +29,7 @@ export const agent = createAgent({
     dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
       situation(new Date(), context.nom)),
     modeleSelonDossier, outilsSelonDroits,
+    historique,
     ...confidentialite,
     ...robustesse,
     controleMontants,
