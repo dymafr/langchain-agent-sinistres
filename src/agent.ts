@@ -10,6 +10,7 @@ import { confidentialite } from "./confidentialite.ts";
 import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { sauvegarde } from "./conversations.ts";
+import { lireCourrier } from "./courriers.ts";
 import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
 import { historique } from "./historique.ts";
@@ -17,6 +18,7 @@ import { controleMontants } from "./montants.ts";
 import {
   armoire, preferencesDe, retenirPreference,
 } from "./preferences.ts";
+import { prudence } from "./prudence.ts";
 import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
@@ -26,7 +28,7 @@ export const agent = createAgent({
   model: modele,
   systemPrompt: CONSIGNES,
   tools: [
-    mesDossiers, trouverDossier, lireContrat, lireSuivi,
+    mesDossiers, trouverDossier, lireContrat, lireSuivi, lireCourrier,
     chercherClause, remplirFiche, demanderPiece, retenirPreference,
   ],
   contextSchema: CONTEXTE,
@@ -36,7 +38,7 @@ export const agent = createAgent({
     dynamicSystemPromptMiddleware<Contexte>(async (_etat, runtime) =>
       situation(new Date(), runtime.context.nom)
         + await preferencesDe(runtime.store!, runtime.context.identifiant)),
-    modeleSelonDossier, outilsSelonDroits, artisans,
+    modeleSelonDossier, outilsSelonDroits, artisans, prudence,
     historique,
     ...confidentialite,
     ...robustesse,
