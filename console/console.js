@@ -46,13 +46,13 @@ function dessiner() {
   $("lancer").disabled = $("poser").disabled = occupe() || !serveur.agent;
 }
 
-/** Un retour simple coupe une ligne de code, une ligne vide sépare deux paragraphes : seuls ces derniers comptent à l'écran. */
-const recomposer = (texte) => texte.replace(/([^\n])\n(?!\n)/g, "$1 ");
+/** Un retour simple coupe une ligne de code : il disparaît à l'écran, sauf après un titre et avant un élément de liste. */
+const recomposer = (texte) => texte.replace(/^(?!#)(.+)\n(?!\n|#|- |\d+\. )/gm, "$1 ");
 
 function configuration(agent, d) {
   if (!agent) return `<p class="avis">${icone("alerte")}<span>${net(serveur.erreurAgent)}</span></p>`;
   const liste = (noms) => noms.map((n) => `<span class="mono">${net(n)}</span>`).join(", ");
-  const lignes = [["Modèle", `<span class="mono">${net(agent.modele)}</span>`], ...(agent.effort ? [["Effort", `<span class="mono">${net(agent.effort)}</span>`]] : []), ["Outils", agent.outils.length ? liste(agent.outils) : "Aucun"], ["Mémoire", agent.memoire ? "Par conversation" : "Aucune"], ["Réponse", agent.sortieStructuree ? "Structurée" : "Texte libre"], ...(agent.middlewares.length ? [["Middlewares", liste(agent.middlewares)]] : [])];
+  const lignes = [["Modèle", `<span class="mono">${net(agent.modele)}</span>`], ...(agent.effort ? [["Effort", `<span class="mono">${net(agent.effort)}</span>`]] : []), ["Outils", agent.outils.length ? liste(agent.outils) : "Aucun"], ["Mémoire", agent.memoire ? "Par conversation" : "Aucune"], ["Réponse", agent.sortieStructuree ? "Structurée" : "Texte libre"], ...(agent.middlewares.length ? [["Middlewares", liste(agent.middlewares.map((n) => n.replace(/Middleware$/, "")))]] : [])];
   return `<dl>${lignes.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join("")}</dl>${agent.consignes ? `<h3>Consignes</h3><p class="cadre">${net(recomposer(agent.consignes))}</p>` : ""}<details><summary>Message envoyé</summary><p class="cadre">${net(d.message)}</p></details>`;
 }
 
