@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import { tool } from "langchain";
 import * as z from "zod";
 import { modele } from "./modele.ts";
 
@@ -21,6 +23,34 @@ const extraire = modele.withStructuredOutput(FICHE);
 export async function lireDeclaration(texte: string): Promise<Fiche> {
   return extraire.invoke(texte);
 }
+
+async function piecesDuLogement(dossier: string): Promise<string[]> {
+  const plans = JSON.parse(await readFile("donnees/plans.json", "utf8"));
+  if (!plans[dossier]) throw new Error(`Dossier inconnu : ${dossier}.`);
+  return plans[dossier].pieces.map(([nom]: [string]) => nom);
+}
+
+export const remplirFiche = tool(
+  async ({ dossier, ...fiche }) => {
+    const pieces = await piecesDuLogement(dossier);
+    const inconnue = fiche.zones.find((z) => !pieces.includes(z.piece));
+    if (inconnue) {
+      throw new Error(`Pièce inconnue : ${inconnue.piece}.
+Pièces de ce logement : ${pieces.join(", ")}.
+Si aucune ne convient, retire cette zone et dis-le.`);
+    }
+    return ["Fiche remplie.", { fiche }];
+  },
+  {
+    name: "remplir_fiche",
+    description: `Remplit la fiche d'un sinistre d'après sa déclaration.
+À utiliser une fois par déclaration, jamais pour une question.`,
+    schema: FICHE.extend({
+      dossier: z.string().describe("Référence du dossier : ORM-0000"),
+    }),
+    responseFormat: "content_and_artifact",
+  },
+);
 
 // npm run fiche : une déclaration dans le terminal, sans l'agent.
 if (import.meta.main) {
