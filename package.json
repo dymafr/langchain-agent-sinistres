@@ -37,6 +37,7 @@
     "partenaire": "node --env-file-if-exists=.env src/fourni/partenaire.ts",
     "partenaires": "node --env-file-if-exists=.env src/partenaires.ts",
     "parcours": "node --env-file-if-exists=.env src/parcours.ts",
+    "instruire": "node --env-file-if-exists=.env src/instruire.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""
