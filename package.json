@@ -22,6 +22,7 @@
     "seuils": "node --env-file-if-exists=.env src/seuils.ts",
     "flux": "node --env-file-if-exists=.env src/flux.ts",
     "depenses": "node --env-file-if-exists=.env src/depenses.ts",
+    "references": "node --env-file-if-exists=.env src/references.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

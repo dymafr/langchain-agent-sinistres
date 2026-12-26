@@ -46,6 +46,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run cout` | Mesure le coût de trois déclarations, et l'estime pour mille |
 | `npm run boucle` | Montre chaque aller-retour entre le modèle et les outils |
 | `npm run depenses` | Affiche le temps et le coût de chaque dossier, d'après LangSmith |
+| `npm run references` | Pose à l'agent dix questions dont on connaît la réponse, et note chacune |
 | `npm run verifier` | Vérifie Node.js, les paquets, la clé et le port, sans afficher la clé |
 | `npm test` | Lance les tests, sans appeler de modèle |
 | `npm run types` | Vérifie les types |

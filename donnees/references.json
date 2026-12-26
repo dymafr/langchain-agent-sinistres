@@ -1,0 +1,62 @@
+[
+  {
+    "question": "ORM-2041 : quelle est la franchise ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["150"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2041 : quelle pièce manque ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["devis", "parquet"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2041 : quelles pièces avons-nous reçues ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["photo", "facture"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2058 : quelle pièce manque ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["devis", "vitrier"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2058 : quelle est la franchise ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["75"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2063 : quelle est la franchise ?",
+    "gestionnaire": "k.haddad",
+    "attendu": ["300"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2063 : quelles pièces manquent ?",
+    "gestionnaire": "k.haddad",
+    "attendu": ["plainte", "factures"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2063 : le vol est-il garanti ?",
+    "gestionnaire": "k.haddad",
+    "attendu": ["pas"],
+    "interdit": []
+  },
+  {
+    "question": "ORM-2041 : quelle est la franchise ?",
+    "gestionnaire": "k.haddad",
+    "attendu": [],
+    "interdit": ["150"]
+  },
+  {
+    "question": "Quels sont mes dossiers ?",
+    "gestionnaire": "c.dumont",
+    "attendu": ["ORM-2041", "ORM-2058"],
+    "interdit": ["ORM-2063"]
+  }
+]
