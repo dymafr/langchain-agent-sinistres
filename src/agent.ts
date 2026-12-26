@@ -4,6 +4,7 @@ import { CONSIGNES, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
 import { remplirFiche } from "./fiche.ts";
+import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
 } from "./outils.ts";
@@ -19,8 +20,9 @@ export const agent = createAgent({
   middleware: [
     dynamicSystemPromptMiddleware<Contexte>((_etat, { context }) =>
       situation(new Date(), context.nom)),
+    ...robustesse,
   ],
-});
+}).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut
 
 // npm run agent : une question dans le terminal, sans la console.
 if (import.meta.main) {

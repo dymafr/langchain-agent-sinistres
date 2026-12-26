@@ -5,6 +5,10 @@ const PANNE = `La base des contrats ne répond pas.
 Ne réessaie pas : dis que l'information est indisponible
 pour le moment, sans détail technique.`;
 
+export class PanneBase extends Error {
+  constructor() { super(PANNE); }
+}
+
 function connecter(adresse: string) {
   const base = new Pool({
     connectionString: adresse,
@@ -22,7 +26,7 @@ function connecter(adresse: string) {
       return rows;
     } catch (erreur) {
       console.error("Base des contrats :", erreur);
-      throw new Error(PANNE);
+      throw new PanneBase();
     }
   };
 }

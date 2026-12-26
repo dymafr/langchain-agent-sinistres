@@ -24,6 +24,7 @@
     "depenses": "node --env-file-if-exists=.env src/depenses.ts",
     "references": "node --env-file-if-exists=.env src/references.ts",
     "moments": "node --env-file-if-exists=.env src/moments.ts",
+    "pannes": "node --env-file-if-exists=.env src/pannes.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""

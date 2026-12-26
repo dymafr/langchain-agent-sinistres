@@ -9,6 +9,10 @@ export function expliquer(erreur: unknown): string {
   if (/usage limits/i.test(texte)) return "Votre limite de dépense est atteinte : regardez-la dans la Console du fournisseur.";
   if (e?.status === 429) return "Trop de demandes à la fois : patientez un instant.";
   if (e?.status && e.status >= 500) return "Le fournisseur du modèle a un problème. Réessayez dans un instant.";
+  if ((e as Error)?.name === "ModelCallLimitMiddlewareError") {
+    return "Cette demande dépasse le nombre d'étapes permis : "
+      + "découpez-la en plusieurs questions.";
+  }
   const paquet = /Unable to import (\S+?)\. /.exec(texte)?.[1];
   if (paquet) return `Le paquet de ce fournisseur manque : lancez npm install ${paquet}.`;
   if (/fetch failed/i.test(texte)) return "Le modèle ne répond pas à son adresse : s'il tourne sur votre poste, est-il lancé ?";
