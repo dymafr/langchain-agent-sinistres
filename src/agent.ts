@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import type { LanguageModelLike } from "@langchain/core/language_models/base";
 import { createAgent, dynamicSystemPromptMiddleware } from "langchain";
 import { modele } from "./modele.ts";
 import { artisans } from "./artisans.ts";
@@ -25,8 +26,9 @@ import {
 } from "./outils.ts";
 import { validation } from "./validation.ts";
 
-export const agent = createAgent({
-  model: modele,
+/** Le même agent, avec le modèle qu'on lui donne : le vrai, ou un faux. */
+export const agentAvec = (model: LanguageModelLike) => createAgent({
+  model,
   systemPrompt: CONSIGNES,
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi, lireCourrier,
@@ -47,6 +49,8 @@ export const agent = createAgent({
     budget({ maximum: 20_000 }), // jetons par demande
   ],
 }).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut
+
+export const agent = agentAvec(modele);
 
 // npm run agent : une question dans le terminal, sans la console.
 if (import.meta.main) {
