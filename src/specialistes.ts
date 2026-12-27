@@ -30,8 +30,8 @@ export const contrats = createAgent({
   systemPrompt: `${COMMUNES}
 Tu dis ce que couvre un contrat. Si tu lis une clause,
 cite son article.
-Une garantie se juge à la date du sinistre : ne parle de la fin
-du contrat que si l'on te donne cette date.`,
+Une garantie se juge à la date du sinistre : si tu en annonces
+une, donne aussi la date de fin du contrat.`,
   tools: [trouverDossier, lireContrat, chercherClause],
   contextSchema: CONTEXTE,
   middleware: protections(),

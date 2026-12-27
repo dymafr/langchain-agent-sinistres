@@ -52,6 +52,7 @@
     "coordonner": "node --env-file-if-exists=.env src/coordonner.ts",
     "relais": "node --env-file-if-exists=.env src/relais.ts",
     "accueil": "node --env-file-if-exists=.env src/accueil.ts",
+    "comparer": "node --env-file-if-exists=.env src/comparer.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
