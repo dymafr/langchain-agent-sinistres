@@ -33,7 +33,8 @@ async function avancer(entree: typeof depart | null) {
     const suite = "__metadata__" in morceau ? " (déjà faite)" : "";
     for (const [etape, ajout] of Object.entries(morceau)) {
       if (etape === "__metadata__") continue;
-      console.log(`${marge}${etape} : ${Object.keys(ajout).join(", ")}${suite}`);
+      const nom = etape.replace("__error_handler__", "secours ");
+      console.log(`${marge}${nom} : ${Object.keys(ajout).join(", ")}${suite}`);
       if (ajout.refus?.length) console.log(ajout.refus);
       if (ajout.constats) console.log(ajout.constats);
       if (ajout.avis && !marge) console.log(ajout.avis); // sans brouillons

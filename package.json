@@ -41,6 +41,7 @@
     "points": "node --env-file-if-exists=.env src/points.ts",
     "oublier": "node --env-file-if-exists=.env src/oublier.ts",
     "coupure": "node --env-file-if-exists=.env src/coupure.ts",
+    "delais": "node src/delais.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

@@ -5,7 +5,6 @@ import assert from "node:assert/strict";
 process.env.ANTHROPIC_API_KEY ??= "aucune";
 const { constater } = await import("../src/pieces.ts");
 
-test("une pièce qui manque se signale, sans arrêter le dossier", async () => {
-  assert.equal(await constater("absente.jpg"),
-    "absente.jpg : analyse impossible, à regarder par une personne.");
+test("une pièce illisible lève une erreur : l'étape décidera", async () => {
+  await assert.rejects(constater("absente.jpg"), { code: "ENOENT" });
 });

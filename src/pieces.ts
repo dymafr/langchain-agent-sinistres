@@ -19,25 +19,23 @@ async function joindre(nom: string) {
 }
 
 /** Pose une question sur une ou plusieurs pièces : les pièces d'abord, la question ensuite. */
-export async function interroger(noms: string[], question: string) {
+export async function interroger(
+  noms: string[], question: string, signal?: AbortSignal,
+) {
   const pieces = await Promise.all(noms.map(joindre));
   const message = new HumanMessage({
     contentBlocks: [...pieces, { type: "text", text: question }],
   });
-  return modele.invoke([message]);
+  return modele.invoke([message], { signal });
 }
 
 const CONSIGNE = `Décris les dégâts visibles, ou les travaux et le total TTC.
 Une phrase, sans mise en forme.`;
 
-/** Ce que montre une pièce, en une ligne. Un échec se dit aussi. */
-export async function constater(nom: string) {
-  try {
-    const reponse = await interroger([nom], CONSIGNE);
-    return `${nom} : ${reponse.text}`;
-  } catch {
-    return `${nom} : analyse impossible, à regarder par une personne.`;
-  }
+/** Ce que montre une pièce, en une ligne. Le signal coupe un appel trop long. */
+export async function constater(nom: string, signal?: AbortSignal) {
+  const reponse = await interroger([nom], CONSIGNE, signal);
+  return `${nom} : ${reponse.text}`;
 }
 
 if (import.meta.main) {

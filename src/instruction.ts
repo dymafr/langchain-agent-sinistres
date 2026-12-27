@@ -2,12 +2,14 @@
 import { randomUUID } from "node:crypto";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  END, MessagesValue, ReducedValue, START, StateGraph,
+  Command, END, MessagesValue, ReducedValue, START, StateGraph,
   StateSchema, type GraphNode, type LangGraphRunnableConfig,
+  type NodeError,
 } from "@langchain/langgraph";
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
+import { PanneBase } from "./base.ts";
 import { selonFiche, selonRegles } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
@@ -91,19 +93,31 @@ Relisez le dossier avant d'écrire à l'assuré.`;
   return { avis };
 };
 
+type Piece = { piece: string };
+
 /** Une seule pièce : cette étape ne reçoit pas l'état du dossier. */
 const analyser = async (
-  { piece }: { piece: string },
+  { piece }: Piece, { signal }: LangGraphRunnableConfig,
 ): Promise<typeof ETAT.Update> => {
-  return { constats: [await constater(piece)] };
+  return { constats: [await constater(piece, signal)] };
+};
+
+/** Le plan de secours : le dossier continue, et l'avis le saura. */
+export const signaler = (
+  { piece }: Piece, { error }: NodeError,
+) => {
+  console.error(`${piece} : ${error.message}`);
+  const constat = `${piece} : analyse impossible, à regarder par une personne.`;
+  return new Command({ update: { constats: [constat] }, goto: "rediger" });
 };
 
 const conseiller: EtapeRedaction = async (
-  { messages, constats, essais }, { context },
+  { messages, constats, essais }, { context, signal },
 ) => {
   const liste = constats.join("\n") || "aucune.";
   const pieces = new HumanMessage(`Pièces du dossier :\n${liste}`);
   const reponse = await agent.invoke({ messages: [pieces, ...messages] }, {
+    signal, // un délai dépassé coupe aussi l'appel en cours
     context: context!, // ni fil ni checkpointer : il prend ceux du dossier
   });
   const avis = reponse.messages.at(-1)!.text;
@@ -112,12 +126,17 @@ const conseiller: EtapeRedaction = async (
 
 export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("lire", lire)
-  .addNode("consulter", consulter)
+  .addNode("consulter", consulter, {
+    retryPolicy: { retryOn: (e) => e instanceof PanneBase },
+  })
   .addNode("chercher", chercher)
   .addNode("controler", controler)
   .addNode("alerter", alerter)
   .addNode("refuser", refuser)
-  .addNode("analyser", analyser)
+  .addNode("analyser", analyser, {
+    timeout: 45_000, // les trois essais du modèle compris
+    errorHandler: signaler,
+  })
   .addNode("rediger", redaction(conseiller))
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,

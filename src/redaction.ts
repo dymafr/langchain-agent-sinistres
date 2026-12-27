@@ -25,7 +25,8 @@ export type EtapeRedaction = GraphNode<typeof BROUILLON, Contexte>;
 /** L'étape qui écrit est un paramètre : les tests en donnent une fausse. */
 export const redaction = (conseiller: EtapeRedaction) =>
   new StateGraph(BROUILLON, { output: SORTIE, context: CONTEXTE })
-    .addNode("conseiller", conseiller)
+    // Un délai, sans secours : le dossier s'arrête, et il reprendra ici.
+    .addNode("conseiller", conseiller, { timeout: 120_000 })
     .addNode("relire", relire, { ends: ["conseiller", END] })
     .addEdge(START, "conseiller")
     .addEdge("conseiller", "relire")
