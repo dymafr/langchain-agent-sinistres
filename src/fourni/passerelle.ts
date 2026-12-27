@@ -8,6 +8,7 @@ import { Command, InMemoryStore, MemorySaver } from "@langchain/langgraph";
 import { creerAdaptateur, creerSuivi, MODES, type CalculerCout } from "./adaptateur.ts";
 import type { Dossier, Evenement } from "./evenements.ts";
 import { expliquer } from "./erreurs.ts";
+import { creerSuiviDistant, relire } from "./distant.ts";
 import { decrireAgent } from "./description.ts";
 
 const RACINE = join(import.meta.dirname, "../..");
@@ -29,6 +30,8 @@ const calculerCout = await chargerCout();
 const contexteDe = await chargerContexte();
 const reglagesDeTrace = await chargerTraces();
 const ouvrirFil = await chargerConversations();
+/** Agent Server, dès que AGENT_SERVER_URL est dans .env : l'agent tourne alors là-bas, et src/serveur.ts lui parle. */
+const serveur = process.env.AGENT_SERVER_URL ? await import(join(RACINE, "src/serveur.ts")) : undefined;
 /** Les gestionnaires, dès que src/contexte.ts existe. Un menu de la console remplace ici la connexion, et la console trie elle-même la liste des dossiers. En production, l'identité vient de la session vérifiée par votre serveur, et il n'envoie que les dossiers de cette personne. */
 const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
@@ -70,8 +73,46 @@ async function chargerConversations(): Promise<((gestionnaire: string, conversat
 /** Ce que votre agent reçoit : la déclaration de l'assuré, puis vos messages. */
 const presenter = (d: Dossier) => `Dossier ${d.id}, ${d.titre.toLowerCase()}.\nDéclaré par : ${d.assure}, ${d.lieu}.\nDate du sinistre : ${d.date}.\n\nDéclaration : « ${d.declaration} »`;
 
+type Ecrire = (e: Evenement & { t: number }) => void;
+
+/** La même exécution, sur Agent Server. L'écran peut se fermer : là-bas, l'agent finit. */
+async function executerLaBas(dossier: string, demande: object, conversation: string, context: unknown, ecrire: Ecrire, ferme: AbortSignal) {
+  const depart = performance.now();
+  const envoyer = (e: Evenement) => ferme.aborted || ecrire({ t: Math.round(performance.now() - depart), ...e });
+  envoyer({ type: "execution.debut" });
+  try {
+    const traduire = creerAdaptateur(description?.etapes), suivre = creerSuiviDistant(calculerCout);
+    let enAttente = false;
+    for await (const [espace, mode, donnees] of serveur.suivre(conversation, dossier, { ...demande, context })) {
+      if (ferme.aborted) return; // plus personne ne lit : le serveur, lui, continue
+      for (const evenement of [...suivre(mode, donnees), ...traduire(espace, mode, relire(mode, donnees))]) {
+        enAttente ||= evenement.type === "interruption";
+        envoyer(evenement);
+      }
+    }
+    if (!enAttente) envoyer({ type: "execution.fin", statut: "termine" });
+  } catch (erreur) {
+    console.error(erreur);
+    const absent = (erreur as any)?.cause?.code === "ECONNREFUSED" || /ECONNREFUSED|fetch failed/i.test(String(erreur));
+    envoyer({ type: "execution.fin", statut: "erreur", erreur: absent ? "Agent Server ne répond pas : lancez npm run serveur." : expliquer(erreur) });
+  }
+}
+
+/** Ce qui s'est dit sur le dernier fil d'un dossier : la console le montre à l'ouverture. */
+async function relireFil(dossier: string, gestionnaire: string) {
+  const fil = await serveur?.retrouver(dossier, gestionnaire);
+  if (!fil) return null;
+  const messages = (fil.values?.messages ?? []).flatMap((m: any) => {
+    const texte = typeof m.content === "string" ? m.content : (m.content ?? []).map((b: any) => b.text ?? "").join("");
+    return texte && ["human", "ai"].includes(m.type) ? [{ auteur: m.type === "human" ? "vous" : "agent", id: m.id, texte }] : [];
+  });
+  const traduire = creerAdaptateur();
+  const attentes = Object.values<any>(fil.interrupts ?? {}).flat().flatMap((i) => traduire([], "updates", { __interrupt__: [i] }));
+  return { conversation: fil.thread_id, statut: fil.status, messages, attentes };
+}
+
 /** Lit le flux de l'agent, et envoie chaque événement à la console, avec son heure en millisecondes depuis le départ. */
-async function executer(entree: unknown, conversation: string, context: unknown, trace: Record<string, any>, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
+async function executer(entree: unknown, conversation: string, context: unknown, trace: Record<string, any>, ecrire: Ecrire, signal: AbortSignal) {
   const depart = performance.now();
   const envoyer = (e: Evenement) => ecrire({ t: Math.round(performance.now() - depart), ...e });
   if (!agent) return envoyer({ type: "execution.fin", statut: "erreur", erreur: erreurAgent ?? SANS_AGENT });
@@ -103,9 +144,14 @@ async function executer(entree: unknown, conversation: string, context: unknown,
 }
 
 async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
-  const { pathname } = new URL(requete.url ?? "/", "http://localhost");
+  const { pathname, searchParams } = new URL(requete.url ?? "/", "http://localhost");
   if (requete.method === "GET" && pathname === "/api/console") {
     return envoyerJson(reponse, 200, { version, demarrage, dossiers: dossiers.map((d) => ({ ...d, message: presenter(d) })), plans, gestionnaires, agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT });
+  }
+  if (requete.method === "GET" && pathname === "/api/fil") {
+    const { dossier = "", gestionnaire = "" } = Object.fromEntries(searchParams);
+    const connu = gestionnaires.find((g) => g.identifiant === gestionnaire)?.dossiers.includes(dossier);
+    return envoyerJson(reponse, 200, connu ? await relireFil(dossier, gestionnaire).catch(() => null) : null);
   }
   if (requete.method === "POST" && pathname.startsWith("/api/")) {
     const corps = await lireCorps(requete);
@@ -115,7 +161,7 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
     if (gestionnaires.length && !gestionnaire?.dossiers.includes(dossier.id)) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." }); // la même réponse : elle ne dit pas que le dossier existe
     const contexte = gestionnaire && await contexteDe!(gestionnaire.identifiant);
     const conversation = corps.conversation ?? randomUUID();
-    let entree: unknown;
+    let entree: any;
     if (pathname === "/api/lancer") entree = { messages: [{ role: "user", content: presenter(dossier) }] };
     else if (pathname === "/api/message" && corps.texte) entree = { messages: [{ role: "user", content: String(corps.texte) }] };
     else if (pathname === "/api/reponse" && corps.interruptionId && corps.decision) entree = new Command({ resume: { [corps.interruptionId]: corps.decision } }); // la réponse va à cette question, et pas à une autre
@@ -126,6 +172,10 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
     reponse.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-cache", "x-conversation": conversation });
     if (pathname === "/api/reponse") {
       reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruptionId, decision: corps.decision })}\n`);
+    }
+    if (serveur) {
+      await executerLaBas(dossier.id, entree instanceof Command ? { command: { resume: entree.resume } } : { input: entree }, conversation, contexte, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
+      return void reponse.end();
     }
     const fil = gestionnaire && ouvrirFil ? await ouvrirFil(gestionnaire.identifiant, conversation) : conversation;
     await executer(entree, fil, contexte, contexte && reglagesDeTrace ? reglagesDeTrace(dossier.id, contexte) : {}, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
@@ -173,5 +223,6 @@ createServer((requete, reponse) => {
   process.exit(1);
 }).listen(PORT, "127.0.0.1", () => {
   console.log(`Console sinistres : http://localhost:${PORT}`);
+  if (serveur) console.log(`Agent Server : ${process.env.AGENT_SERVER_URL}`);
   console.log(agent ? "Agent chargé depuis src/agent.ts." : erreurAgent ?? SANS_AGENT);
 });

@@ -10,7 +10,7 @@ const TRACES = {
   modele: '<path d="M12 4v16M4 12h16M6.800 6.800l10.400 10.400M17.200 6.800 6.800 17.200"/>', outil: '<path d="M14.500 6.500a4 4 0 0 0-5 5L4 17v3h3l5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/>',
 };
 const icone = (nom) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TRACES[nom]}</svg>`;
-const STATUTS = { pret: "Prêt", cours: "En cours", attente: "En attente", termine: "Terminé", erreur: "Erreur" };
+const STATUTS = { pret: "Prêt", cours: "En cours", reprise: "En cours", attente: "En attente", termine: "Terminé", erreur: "Erreur" };
 const $ = (id) => document.getElementById(id);
 
 let serveur = null, choisi = null, connecte = null, horloge = 0, partiA = 0;
@@ -20,7 +20,7 @@ const etat = () => etats.get(cle(choisi));
 /** Les dossiers du gestionnaire connecté ; tous, tant que le projet ne connaît pas de gestionnaires. */
 const suivis = () => { const g = serveur.gestionnaires?.find((x) => x.identifiant === connecte); return g ? serveur.dossiers.filter((d) => g.dossiers.includes(d.id)) : serveur.dossiers; };
 const cle = (d) => (connecte ? `${connecte} ${d}` : d); // un état par gestionnaire et par dossier
-const occupe = () => [...etats.values()].some((e) => e.statut === "cours");
+const occupe = () => [...etats.values()].some((e) => ["cours", "reprise"].includes(e.statut));
 
 /* ---------- Dessin : chaque zone n'est réécrite que si son contenu change ---------- */
 const dessines = new Map();
@@ -66,6 +66,7 @@ function configuration(agent, d) {
 function fil(e) {
   const echange = e.messages.some((m) => m.auteur === "vous"); // seul, un message n'a pas besoin de nom
   if (e.erreur) return `${e.messages.map((m) => message(m, echange)).join("")}<p class="avis erreur">${icone("alerte")}<span>${net(e.erreur)}</span></p>`;
+  if (e.statut === "reprise") return `${e.messages.map((m) => message(m, echange)).join("")}<p class="attente">L'agent continue sur le serveur.</p>`;
   if (!e.messages.length) return e.statut === "cours" ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : `<div class="vide"><strong>Aucune réponse</strong><p>${serveur.agent ? "Lancez l'agent : il reçoit la déclaration, et sa réponse s'écrit ici." : "L'agent se définit dans src/agent.ts."}</p></div>`;
   const attend = e.statut === "cours" && e.messages.at(-1).auteur === "vous";
   return e.messages.map((m, i) => message(m, echange, e.statut === "cours" && i === e.messages.length - 1)).join("") + (attend ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : "");
@@ -189,8 +190,21 @@ async function charger() {
 }
 /** Un état pour chaque dossier affiché, et un dossier choisi parmi eux. */
 function preparer() {
-  for (const d of suivis()) if (!etats.has(cle(d.id))) etats.set(cle(d.id), nouvelEtat());
+  for (const d of suivis()) if (!etats.has(cle(d.id))) {
+    etats.set(cle(d.id), nouvelEtat());
+    reprendre(d.id);
+  }
   if (!suivis().some((d) => d.id === choisi)) choisi = suivis()[0].id;
+}
+/** Avec Agent Server, la conversation est gardée là-bas : on la relit à l'ouverture, et tant que l'agent travaille. */
+async function reprendre(id) {
+  const e = etats.get(cle(id)), adresse = `/api/fil?dossier=${id}&gestionnaire=${connecte ?? ""}`;
+  const fil = await fetch(adresse).then((r) => (r.ok ? r.json() : null), () => null);
+  if (!fil || (e.conversation && e.conversation !== fil.conversation) || e.statut === "cours") return; // une demande est partie entre-temps
+  const statut = { busy: "reprise", interrupted: "attente", error: "erreur" }[fil.statut] ?? "termine";
+  Object.assign(e, { conversation: fil.conversation, messages: fil.messages, attentes: fil.attentes, statut });
+  if (statut === "reprise") setTimeout(() => reprendre(id), 1000);
+  dessiner();
 }
 // npm run console relance la passerelle à chaque enregistrement : la console relit alors la configuration de l'agent.
 setInterval(() => { if (serveur && !occupe()) charger().catch(() => {}); }, 1000);
