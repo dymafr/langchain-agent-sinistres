@@ -2,8 +2,8 @@
 import { randomUUID } from "node:crypto";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  END, MessagesValue, ReducedValue, START, StateGraph, StateSchema,
-  type GraphNode, type LangGraphRunnableConfig,
+  END, MemorySaver, MessagesValue, ReducedValue, START, StateGraph,
+  StateSchema, type GraphNode, type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
@@ -128,4 +128,4 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("alerter", END)
   .addEdge("refuser", END)
   .addEdge("rediger", END)
-  .compile();
+  .compile({ checkpointer: new MemorySaver() }); // un point par tour
