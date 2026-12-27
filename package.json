@@ -40,6 +40,7 @@
     "instruire": "node --env-file-if-exists=.env src/instruire.ts",
     "points": "node --env-file-if-exists=.env src/points.ts",
     "oublier": "node --env-file-if-exists=.env src/oublier.ts",
+    "coupure": "node --env-file-if-exists=.env src/coupure.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

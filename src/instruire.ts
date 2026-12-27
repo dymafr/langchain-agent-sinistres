@@ -4,6 +4,7 @@ import { reseau } from "./artisans.ts";
 import { contexteDe } from "./contexte.ts";
 import { instruction } from "./instruction.ts";
 import { nommerFil } from "./points.ts";
+import { reserver } from "./verrou.ts";
 
 const [dossier = "ORM-2041", autre] = process.argv.slice(2);
 const texte = await readFile("donnees/declarations.json", "utf8");
@@ -19,6 +20,7 @@ async function avancer(entree: typeof depart | null) {
   const flux = await instruction.stream(entree, {
     context,
     configurable: fil,
+    durability: "sync", // chaque point est écrit avant le tour suivant
     streamMode: "updates",
     subgraphs: true,
     recursionLimit: 12, // en tours, graphe par graphe : six au plus
@@ -40,6 +42,11 @@ async function avancer(entree: typeof depart | null) {
   }
 }
 
+const liberer = await reserver(fil.thread_id);
+if (!liberer) {
+  console.log("Ce dossier est déjà en cours dans un autre programme.");
+  process.exit(1);
+}
 const { values, next } = await instruction.getState({ configurable: fil });
 console.log(`Fil ${fil.thread_id}`);
 if (values.avis && next.length === 0) {
@@ -54,4 +61,5 @@ if (values.avis && next.length === 0) {
     process.exitCode = 1;
   }
 }
+liberer();
 await reseau.close(); // sinon, le programme ne rend pas la main

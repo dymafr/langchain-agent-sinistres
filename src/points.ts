@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 import { Pool } from "pg";
 
-const base = new Pool({
+export const base = new Pool({
   connectionString: process.env.BASE_MEMOIRE_URL
     ?? "postgresql://agent_memoire:memoire@127.0.0.1:5432/ormelune",
   connectionTimeoutMillis: 3_000,
