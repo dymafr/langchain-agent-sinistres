@@ -1,15 +1,15 @@
-// npm run instruire ORM-2041 : l'instruction d'un dossier, dans le terminal.
+// npm run instruire ORM-2041 "autre déclaration" : un dossier, étape par étape.
 import { readFile } from "node:fs/promises";
 import { reseau } from "./artisans.ts";
 import { contexteDe } from "./contexte.ts";
 import { instruction } from "./instruction.ts";
 
-const [dossier = "ORM-2041"] = process.argv.slice(2);
+const [dossier = "ORM-2041", autre] = process.argv.slice(2);
 const texte = await readFile("donnees/declarations.json", "utf8");
 const { gestionnaire, date, declaration } = JSON.parse(texte)[dossier];
 
 const flux = await instruction.stream(
-  { dossier, date, declaration },
+  { dossier, date, declaration: autre ?? declaration },
   { context: await contexteDe(gestionnaire), streamMode: "updates" },
 );
 for await (const morceau of flux) {

@@ -8,6 +8,7 @@ import {
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
+import { selonFiche, selonRegles } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
@@ -69,6 +70,18 @@ ${refus.join(" ") || "aucun."} Ton avis ne les contredit pas.`;
   return { refus, messages: [new HumanMessage(constat)] };
 };
 
+const alerter: Etape = ({ dossier }) => {
+  const avis = `Dossier ${dossier} : la déclaration signale un blessé.
+Aucune instruction automatique. Appelez l'assuré.`;
+  return { avis };
+};
+
+const refuser: Etape = ({ dossier, refus }) => {
+  const avis = `Dossier ${dossier} : refus proposé. ${refus!.join(" ")}
+Relisez le dossier avant d'écrire à l'assuré.`;
+  return { avis };
+};
+
 const conseiller: Etape = async ({ messages }, { context }) => {
   const reponse = await agent.invoke({ messages }, {
     context: context!, configurable: { thread_id: randomUUID() },
@@ -81,11 +94,15 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("consulter", consulter)
   .addNode("chercher", chercher)
   .addNode("controler", controler)
+  .addNode("alerter", alerter)
+  .addNode("refuser", refuser)
   .addNode("conseiller", conseiller)
   .addEdge(START, "lire")
-  .addEdge("lire", "consulter")
-  .addEdge("lire", "chercher")
+  .addConditionalEdges("lire", selonFiche,
+    ["alerter", "consulter", "chercher"])
   .addEdge(["consulter", "chercher"], "controler")
-  .addEdge("controler", "conseiller")
+  .addConditionalEdges("controler", selonRegles, ["refuser", "conseiller"])
+  .addEdge("alerter", END)
+  .addEdge("refuser", END)
   .addEdge("conseiller", END)
   .compile();
