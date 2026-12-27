@@ -12,6 +12,7 @@ import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { sauvegarde } from "./conversations.ts";
 import { lireCourrier } from "./courriers.ts";
 import { demanderPiece } from "./demandes.ts";
+import { demanderDevis } from "./devis.ts";
 import { remplirFiche } from "./fiche.ts";
 import { historique } from "./historique.ts";
 import { controleMontants } from "./montants.ts";
@@ -31,6 +32,7 @@ export const agent = createAgent({
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi, lireCourrier,
     chercherClause, remplirFiche, demanderPiece, retenirPreference,
+    demanderDevis,
   ],
   contextSchema: CONTEXTE,
   checkpointer: sauvegarde,

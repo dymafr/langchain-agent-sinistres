@@ -40,6 +40,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run serveur` | Lance Agent Server en développement, sur le port 2024 ; ajoutez `AGENT_SERVER_URL` dans `.env` pour que la console s'en serve |
 | `npm run mcp` | Expose l'agent à d'autres assistants par MCP, sur le port 4200 ; Agent Server doit tourner |
 | `npm run poser "question" [dossier]` | Interroge l'agent par ce serveur MCP, au nom de `UTILISATEUR` |
+| `npm run vitrier` | Lance l'agent de la Vitrerie Marlin, un partenaire, sur le port 4300 |
+| `npm run devis "demande"` | Demande un devis à cet agent, sans passer par le nôtre |
 | `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
@@ -71,6 +73,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
 | `src/serveur.ts` | Ce que l'application demande à Agent Server |
 | `src/mcp.ts` | Le serveur MCP de l'agent |
+| `src/reparateur.ts`, `src/devis.ts` | Le dialogue avec l'agent d'un réparateur, par A2A |
+| `src/fourni/vitrier.ts` | L'agent de ce réparateur, à lancer à côté de la console |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
