@@ -1,9 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { END, Send } from "@langchain/langgraph";
-import {
-  selonFiche, selonRegles, selonRelecture,
-} from "../src/chemins.ts";
+import { Send } from "@langchain/langgraph";
+import { selonFiche, selonRegles } from "../src/chemins.ts";
 
 const EAU = { cause: "Eau" as const, date: null, zones: [] };
 const LECTURES = ["consulter", "chercher"];
@@ -30,11 +28,4 @@ test("une analyse par pièce, et l'agent s'il n'y en a aucune", () => {
     new Send("analyser", { piece: "facture.pdf" }),
   ]);
   assert.equal(selonRegles({ refus: [], pieces: [] }), "conseiller");
-});
-
-test("un défaut renvoie à l'agent, trois essais au plus", () => {
-  const defauts = ["Aucun article cité."];
-  assert.equal(selonRelecture({ defauts, essais: 2 }), "conseiller");
-  assert.equal(selonRelecture({ defauts, essais: 3 }), END);
-  assert.equal(selonRelecture({ defauts: [], essais: 1 }), END);
 });

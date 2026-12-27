@@ -8,14 +8,14 @@ import {
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
-import { selonFiche, selonRegles, selonRelecture } from "./chemins.ts";
+import { selonFiche, selonRegles } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
 import { motifsDeRefus } from "./regles.ts";
-import { defautsDe } from "./relecture.ts";
+import { relire } from "./relecture.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -110,14 +110,6 @@ const conseiller: Etape = async (
   return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
 };
 
-const relire: Etape = ({ avis }) => {
-  const defauts = defautsDe(avis!);
-  if (defauts.length === 0) return { defauts };
-  const demande = `Contrôle de ton avis : ${defauts.join(" ")}
-Réécris-le en corrigeant ces défauts, sans parler du contrôle.`;
-  return { defauts, messages: [new HumanMessage(demande)] };
-};
-
 export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("lire", lire)
   .addNode("consulter", consulter)
@@ -127,7 +119,7 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("refuser", refuser)
   .addNode("analyser", analyser)
   .addNode("conseiller", conseiller)
-  .addNode("relire", relire)
+  .addNode("relire", relire, { ends: ["conseiller", END] })
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
@@ -138,5 +130,4 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("alerter", END)
   .addEdge("refuser", END)
   .addEdge("conseiller", "relire")
-  .addConditionalEdges("relire", selonRelecture, ["conseiller", END])
   .compile();
