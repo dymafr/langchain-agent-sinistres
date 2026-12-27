@@ -1,5 +1,7 @@
 // L'expert : un agent pour les travaux longs, avec Deep Agents.
 import { createDeepAgent } from "deepagents";
+import { todoListMiddleware } from "langchain";
+import { budget } from "./budget.ts";
 import { CONTEXTE } from "./contexte.ts";
 import { modeleLong } from "./modele.ts";
 import { lireContrat } from "./outils.ts";
@@ -13,4 +15,8 @@ export const expert = createDeepAgent({
   systemPrompt: CONSIGNES,
   tools: [lireContrat],
   contextSchema: CONTEXTE,
+  middleware: [
+    todoListMiddleware(), // le plan de travail
+    budget({ maximum: 500_000 }), // jetons par mission
+  ],
 });

@@ -1,30 +1,40 @@
-// npm run expertiser : confie un dossier à l'expert, et montre son travail.
-import { readFile } from "node:fs/promises";
-import { AIMessage } from "langchain";
+// npm run expertiser : confie un dossier à l'expert, et range son rapport.
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { contexteDe } from "./contexte.ts";
 import { expert } from "./expert.ts";
+import { suivre } from "./suivre.ts";
 
 const dossier = "ORM-2041";
-const texte = await readFile("donnees/declarations.json", "utf8");
-const { gestionnaire, date, declaration } = JSON.parse(texte)[dossier];
+const racine = `donnees/expertise/${dossier}`;
 
-const mission = `Dossier ${dossier}, sinistre du ${date}.
-Déclaration : « ${declaration} »
-Ce sinistre est-il garanti ? Écris une note de dix lignes au plus,
-dans le fichier /note.md. Puis donne ta conclusion, en une phrase.`;
-
-const { messages, files } = await expert.invoke(
-  { messages: [{ role: "user", content: mission }] },
-  { context: await contexteDe(gestionnaire) },
-);
-
-for (const message of messages) {
-  if (!AIMessage.isInstance(message)) continue;
-  for (const { name, args } of message.tool_calls ?? []) {
-    console.log(`→ ${name}`, Object.values(args)[0]);
-  }
-  if (message.text) console.log(message.text);
+/** Les pièces écrites, l'une sous l'autre, chacune avec son nom. */
+async function lirePieces() {
+  const noms = (await readdir(racine)).filter((nom) => nom.endsWith(".md"));
+  const textes = noms.sort().map(async (nom) =>
+    `## Pièce ${nom}\n${await readFile(`${racine}/${nom}`, "utf8")}`);
+  return (await Promise.all(textes)).join("\n");
 }
-for (const [chemin, fichier] of Object.entries(files ?? {})) {
-  console.log(`\n${chemin}\n${fichier.content}`);
+
+const mission = `Rédige le rapport d'expertise du dossier ${dossier},
+dans le fichier /rapport.md. Une page, quarante lignes au plus :
+la cause, un tableau des dommages (demandé, retenu, pourquoi),
+les écarts entre les pièces, ce qui manque pour décider.
+Avant toute chose, écris ton plan de travail, et rien d'autre :
+cinq tâches au plus, de quelques mots chacune.
+Puis avance tâche par tâche, et coche-les une par une.
+Le rapport est dans le fichier : ta réponse tient en deux phrases.
+
+# Conditions générales
+${await readFile("donnees/documents/conditions-generales.md", "utf8")}
+
+# Pièces du dossier
+${await lirePieces()}`;
+
+const fin = await suivre(expert, mission, await contexteDe("c.dumont"));
+console.log(fin?.messages.at(-1)?.text);
+
+const rapport = fin?.files?.["/rapport.md"]?.content;
+if (typeof rapport === "string") {
+  await mkdir("rapports", { recursive: true });
+  await writeFile(`rapports/${dossier}.md`, rapport);
 }
