@@ -55,6 +55,7 @@
     "comparer": "node --env-file-if-exists=.env src/comparer.ts",
     "harnais": "node --env-file-if-exists=.env src/harnais.ts",
     "expertiser": "node --env-file-if-exists=.env src/expertiser.ts",
+    "confier": "node --env-file-if-exists=.env src/confier.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

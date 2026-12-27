@@ -1,5 +1,5 @@
 // Suivre un long travail : le plan quand il change, et chaque outil appelé.
-import { AIMessage } from "langchain";
+import { AIMessage, ToolMessage } from "langchain";
 import type { Contexte } from "./contexte.ts";
 import type { expert } from "./expert.ts";
 
@@ -23,10 +23,14 @@ export async function suivre(
     const appels = AIMessage.isInstance(reponse) && reponse.tool_calls;
     for (const { name, args } of appels || []) {
       if (name === "write_todos") continue; // montré juste après
-      console.log(`→ ${name}`, Object.values(args)[0]);
+      console.log(`→ ${name}`, args.subagent_type ?? Object.values(args)[0]);
     }
     for (const { content, status } of morceau.tools?.todos ?? []) {
       console.log(SIGNES[status], content);
+    }
+    const rendu = morceau.tools?.messages?.at(-1);
+    if (ToolMessage.isInstance(rendu) && rendu.name === "task") {
+      console.log(`← ${rendu.text.slice(0, 600)}`); // un sous-agent a fini
     }
   }
   return final;
