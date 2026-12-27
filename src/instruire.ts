@@ -10,13 +10,18 @@ const { gestionnaire, date, declaration } = JSON.parse(texte)[dossier];
 
 const flux = await instruction.stream(
   { dossier, date, declaration: autre ?? declaration },
-  { context: await contexteDe(gestionnaire), streamMode: "updates" },
+  {
+    context: await contexteDe(gestionnaire),
+    streamMode: "updates",
+    recursionLimit: 12, // en tours : neuf suffisent au plus long parcours
+  },
 );
 for await (const morceau of flux) {
   for (const [etape, ajout] of Object.entries(morceau)) {
     console.log(`${etape} : ${Object.keys(ajout).join(", ")}`);
     if (ajout.refus?.length) console.log(ajout.refus);
     if (ajout.avis) console.log(ajout.avis);
+    if (ajout.defauts?.length) console.log(ajout.defauts);
   }
 }
 await reseau.close(); // sinon, le programme ne rend pas la main

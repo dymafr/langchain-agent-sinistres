@@ -8,12 +8,13 @@ import {
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
-import { selonFiche, selonRegles } from "./chemins.ts";
+import { selonFiche, selonRegles, selonRelecture } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
 import { motifsDeRefus } from "./regles.ts";
+import { defautsDe } from "./relecture.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -27,6 +28,8 @@ export const ETAT = new StateSchema({
   }).optional(),
   refus: z.array(z.string()).optional(),
   avis: z.string().optional(),
+  defauts: z.array(z.string()).optional(),
+  essais: z.number().default(0), // combien d'avis l'agent a écrits
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -35,7 +38,8 @@ const lire: Etape = async ({ dossier, date, declaration }) => {
   const fiche = await lireDeclaration(`Le ${date} : ${declaration}`);
   const demande = `Dossier ${dossier}, sinistre du ${date}.
 Déclaration : « ${declaration} »
-Écris ton avis pour le gestionnaire.`;
+Écris ton avis pour le gestionnaire.
+Soixante mots au plus, avec l'article qui le justifie.`;
   return { fiche, messages: [new HumanMessage(demande)] };
 };
 
@@ -82,11 +86,20 @@ Relisez le dossier avant d'écrire à l'assuré.`;
   return { avis };
 };
 
-const conseiller: Etape = async ({ messages }, { context }) => {
+const conseiller: Etape = async ({ messages, essais }, { context }) => {
   const reponse = await agent.invoke({ messages }, {
     context: context!, configurable: { thread_id: randomUUID() },
   });
-  return { avis: reponse.messages.at(-1)!.text };
+  const avis = reponse.messages.at(-1)!.text;
+  return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
+};
+
+const relire: Etape = ({ avis }) => {
+  const defauts = defautsDe(avis!);
+  if (defauts.length === 0) return { defauts };
+  const demande = `Contrôle de ton avis : ${defauts.join(" ")}
+Réécris-le en corrigeant ces défauts, sans parler du contrôle.`;
+  return { defauts, messages: [new HumanMessage(demande)] };
 };
 
 export const instruction = new StateGraph(ETAT, CONTEXTE)
@@ -97,6 +110,7 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("alerter", alerter)
   .addNode("refuser", refuser)
   .addNode("conseiller", conseiller)
+  .addNode("relire", relire)
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
@@ -104,5 +118,6 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addConditionalEdges("controler", selonRegles, ["refuser", "conseiller"])
   .addEdge("alerter", END)
   .addEdge("refuser", END)
-  .addEdge("conseiller", END)
+  .addEdge("conseiller", "relire")
+  .addConditionalEdges("relire", selonRelecture, ["conseiller", END])
   .compile();
