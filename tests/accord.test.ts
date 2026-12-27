@@ -12,6 +12,7 @@ process.env.ANTHROPIC_API_KEY ??= "aucune";
 const { instruction } = await import("../src/instruction.ts");
 const { repondre } = await import("../src/repondre.ts");
 
+const APPROUVER = { decision: "approuver" };
 const CONTRAT = { franchise_en_euros: 150, plafond_en_euros: 15_000 };
 
 test("vétusté, puis franchise, sans dépasser le plafond", () => {
@@ -45,8 +46,8 @@ test("le dossier attend, puis garde la réponse, même un refus", async () => {
   });
   const refus = { decision: "refuser", motif: "Le devis est illisible." };
 
-  const fini = await repondre(fil, refus);
-  const encore = await repondre(fil, { decision: "approuver" });
+  const fini = await repondre(fil, refus, "c.dumont");
+  const encore = await repondre(fil, APPROUVER, "c.dumont");
   await points.deleteThread(fil);
 
   assert.equal(attente.values.reponse, undefined);
@@ -54,27 +55,32 @@ test("le dossier attend, puis garde la réponse, même un refus", async () => {
   assert.deepEqual(attente.tasks[0]!.interrupts[0]!.value, {
     dossier: "ORM-2041", montant: 1506, seuil: 1000,
   });
-  assert.deepEqual(fini!.values.reponse, refus);
+  const { le, ...gardee } = fini!.values.reponse!;
+  assert.deepEqual(gardee, { ...refus, auteur: "c.dumont" });
   assert.equal(encore, null); // il n'attendait plus rien
 });
 
 test("une vétusté corrigée : le code recalcule, et redemande", async () => {
   const fil = await arreter();
-  const corrige = await repondre(fil, { decision: "modifier", vetuste: 16 });
-  const fini = await repondre(fil, { decision: "approuver" });
+  const seize = { decision: "modifier", vetuste: 16 };
+  const corrige = await repondre(fil, seize, "c.dumont");
+  const fini = await repondre(fil, APPROUVER, "c.dumont");
   await points.deleteThread(fil);
 
   assert.equal(corrige!.values.indemnite, 1395.6);
   assert.deepEqual(corrige!.next, ["accorder"]);
-  assert.deepEqual(fini!.values.reponse, { decision: "approuver" });
+  assert.equal(fini!.values.reponse!.decision, "approuver");
   assert.deepEqual(fini!.next, []);
 });
 
 test("une réponse mal formée ne change rien : le dossier attend", async () => {
   const fil = await arreter();
-  const trop = repondre(fil, { decision: "modifier", vetuste: 160 });
+  const trop = repondre(
+    fil, { decision: "modifier", vetuste: 160 }, "c.dumont",
+  );
   await assert.rejects(trop, /de 0 à 100/);
-  await assert.rejects(repondre(fil, { decision: "oui" }), /approuver/);
+  const oui = repondre(fil, { decision: "oui" }, "c.dumont");
+  await assert.rejects(oui, /approuver/);
   const etat = await instruction.getState({
     configurable: { thread_id: fil },
   });

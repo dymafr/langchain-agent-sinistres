@@ -47,6 +47,7 @@
     "repondre": "node --env-file-if-exists=.env src/repondre.ts",
     "recevoir": "node --env-file-if-exists=.env src/recevoir.ts",
     "attentes": "node --env-file-if-exists=.env src/attentes.ts",
+    "journal": "node src/journal.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

@@ -2,6 +2,7 @@
 import { END, Send } from "@langchain/langgraph";
 import type { Fiche } from "./fiche.ts";
 import { SEUIL } from "./indemnite.ts";
+import type { ReponseSignee } from "./reponse.ts";
 
 /** Un blessé : une personne prend la suite. Sinon, les deux lectures. */
 export function selonFiche({ fiche }: { fiche?: Fiche }) {
@@ -22,4 +23,9 @@ export function selonRegles(
 export function selonMontant({ indemnite }: { indemnite?: number }) {
   if (indemnite === undefined) return "demander";
   return indemnite > SEUIL ? "accorder" : END;
+}
+
+/** Une correction : on recalcule. Un accord ou un refus : c'est fini. */
+export function selonReponse({ reponse }: { reponse?: ReponseSignee }) {
+  return reponse?.decision === "modifier" ? "chiffrer" : END;
 }

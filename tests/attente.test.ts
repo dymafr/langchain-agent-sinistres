@@ -24,7 +24,7 @@ async function attendre() {
 
 test("le devis arrive : l'indemnité est calculée, sans accord", async () => {
   const fil = await attendre();
-  const fini = await repondre(fil, { cout: 690, vetuste: 0 });
+  const fini = await repondre(fil, { cout: 690, vetuste: 0 }, "c.dumont");
   await points.deleteThread(fil);
 
   assert.equal(fini!.values.indemnite, 615); // 75 € de franchise
@@ -33,7 +33,7 @@ test("le devis arrive : l'indemnité est calculée, sans accord", async () => {
 
 test("un gros devis : après la pièce, le dossier attend un accord", async () => {
   const fil = await attendre();
-  const suite = await repondre(fil, { cout: 1900, vetuste: 0 });
+  const suite = await repondre(fil, { cout: 1900, vetuste: 0 }, "c.dumont");
   await points.deleteThread(fil);
 
   assert.equal(suite!.values.indemnite, 1825);
@@ -42,7 +42,8 @@ test("un gros devis : après la pièce, le dossier attend un accord", async () =
 
 test("un accord n'est pas un devis : le dossier attend toujours", async () => {
   const fil = await attendre();
-  await assert.rejects(repondre(fil, { decision: "approuver" }), /devis/);
+  const accord = repondre(fil, { decision: "approuver" }, "c.dumont");
+  await assert.rejects(accord, /devis/);
   const { next } = await instruction.getState({
     configurable: { thread_id: fil },
   });

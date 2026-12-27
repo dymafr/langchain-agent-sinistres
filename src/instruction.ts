@@ -10,18 +10,21 @@ import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
 import { PanneBase } from "./base.ts";
-import { selonFiche, selonMontant, selonRegles } from "./chemins.ts";
+import {
+  selonFiche, selonMontant, selonRegles, selonReponse,
+} from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { calculer, DEVIS, lireDevis, SEUIL } from "./indemnite.ts";
+import { noter } from "./journal.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
 import { points } from "./points.ts";
 import { redaction, type EtapeRedaction } from "./redaction.ts";
 import { motifsDeRefus } from "./regles.ts";
-import { REPONSE } from "./reponse.ts";
+import { REPONSE_SIGNEE } from "./reponse.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -43,7 +46,7 @@ export const ETAT = new StateSchema({
   demande: z.string().optional(), // le devis, demandé à l'assuré
   devis: DEVIS.optional(),
   indemnite: z.number().optional(), // en euros
-  reponse: REPONSE.optional(), // celle d'une personne
+  reponse: REPONSE_SIGNEE.optional(), // qui, quoi, quand
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -157,14 +160,20 @@ const attendre: Etape = ({ dossier }) => {
 /** Ce que la personne doit savoir pour répondre. */
 export type Question = { dossier: string; montant: number; seuil: number };
 
-const accorder: Etape = ({ dossier, devis, indemnite }) => {
+const accorder: Etape = ({ dossier, indemnite }) => {
   const question: Question = { dossier, montant: indemnite!, seuil: SEUIL };
   // Le graphe s'arrête ici. Une réponse mal formée est refusée.
-  const reponse = interrupt(question, { responseSchema: REPONSE });
-  if (reponse.decision !== "modifier") return { reponse };
-  // Le devis change : notre code recalcule, puis redemande.
-  const corrige = { ...devis!, vetuste: reponse.vetuste };
-  return new Command({ update: { devis: corrige }, goto: "chiffrer" });
+  const reponse = interrupt(question, { responseSchema: REPONSE_SIGNEE });
+  return { reponse };
+};
+
+/** La décision va dans le journal, avant d'avoir le moindre effet. */
+const consigner: Etape = async (etat, { executionInfo }) => {
+  const { dossier, devis, indemnite, reponse } = etat;
+  const fil = executionInfo!.threadId!;
+  await noter({ fil, dossier, montant: indemnite! }, reponse!);
+  if (reponse!.decision !== "modifier") return {};
+  return { devis: { ...devis!, vetuste: reponse!.vetuste } };
 };
 
 export const instruction = new StateGraph(ETAT, CONTEXTE)
@@ -188,7 +197,10 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
     retryPolicy: { retryOn: (e) => e instanceof PanneBase },
   })
   .addNode("attendre", attendre)
-  .addNode("accorder", accorder, { ends: ["chiffrer", END] })
+  .addNode("accorder", accorder)
+  .addNode("consigner", consigner, {
+    retryPolicy: { retryOn: (e) => e instanceof PanneBase },
+  })
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
@@ -203,4 +215,6 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
     ["demander", "accorder", END])
   .addEdge("demander", "attendre")
   .addEdge("attendre", "chiffrer") // le contrat est relu, après l'attente
+  .addEdge("accorder", "consigner")
+  .addConditionalEdges("consigner", selonReponse, ["chiffrer", END])
   .compile({ checkpointer: points }); // un point par tour

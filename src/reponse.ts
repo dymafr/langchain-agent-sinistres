@@ -14,3 +14,10 @@ export const REPONSE = z.discriminatedUnion("decision", [
     motif: z.string().min(10, "Écrivez le motif, en une phrase."),
   }),
 ], "Répondez par approuver, modifier ou refuser.");
+
+/** La réponse, avec son auteur et sa date : notre programme les ajoute. */
+export const REPONSE_SIGNEE = REPONSE.and(z.object({
+  auteur: z.string(),
+  le: z.iso.datetime(),
+}));
+export type ReponseSignee = z.infer<typeof REPONSE_SIGNEE>;
