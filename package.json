@@ -38,6 +38,8 @@
     "partenaires": "node --env-file-if-exists=.env src/partenaires.ts",
     "parcours": "node --env-file-if-exists=.env src/parcours.ts",
     "instruire": "node --env-file-if-exists=.env src/instruire.ts",
+    "studio": "langgraphjs dev",
+    "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",
     "types": "tsc --noEmit",
     "test": "node --test \"tests/**/*.test.ts\""
@@ -60,6 +62,8 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@langchain/langgraph-cli": "1.10.3",
+    "@langchain/langgraph-sdk": "1.18.3",
     "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
     "typescript": "7.1.2"

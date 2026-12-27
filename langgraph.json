@@ -1,0 +1,6 @@
+{
+  "graphs": {
+    "instruction": "./src/instruction.ts:instruction"
+  },
+  "env": ".env"
+}
