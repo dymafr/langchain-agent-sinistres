@@ -24,7 +24,7 @@ import { constater } from "./pieces.ts";
 import { points } from "./points.ts";
 import { redaction, type EtapeRedaction } from "./redaction.ts";
 import { motifsDeRefus } from "./regles.ts";
-import { REPONSE_SIGNEE } from "./reponse.ts";
+import { REPONSE, REPONSE_SIGNEE } from "./reponse.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -160,11 +160,13 @@ const attendre: Etape = ({ dossier }) => {
 /** Ce que la personne doit savoir pour répondre. */
 export type Question = { dossier: string; montant: number; seuil: number };
 
-const accorder: Etape = ({ dossier, indemnite }) => {
+const accorder: Etape = ({ dossier, indemnite }, { context }) => {
   const question: Question = { dossier, montant: indemnite!, seuil: SEUIL };
   // Le graphe s'arrête ici. Une réponse mal formée est refusée.
-  const reponse = interrupt(question, { responseSchema: REPONSE_SIGNEE });
-  return { reponse };
+  const reponse = interrupt(question, { responseSchema: REPONSE });
+  // Le nom et la date viennent d'ici, jamais de la réponse.
+  const auteur = context!.identifiant, le = new Date().toISOString();
+  return { reponse: { ...reponse, auteur, le } };
 };
 
 /** La décision va dans le journal, avant d'avoir le moindre effet. */

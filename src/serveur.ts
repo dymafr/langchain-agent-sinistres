@@ -1,23 +1,25 @@
 // Le serveur d'agents, vu de notre application.
 import { Client } from "@langchain/langgraph-sdk";
-import type { Contexte } from "./contexte.ts";
 
-export const client = new Client({
+/** Un client au nom d'un gestionnaire : son jeton part avec chaque demande. */
+export const clientDe = (jeton: string) => new Client({
   apiUrl: process.env.AGENT_SERVER_URL ?? "http://localhost:2024",
+  defaultHeaders: { authorization: `Bearer ${jeton}` },
 });
 
 type Demande = {
   input?: Record<string, unknown>; // un message
   command?: { resume: unknown }; // ou la réponse à une question
-  context: Contexte;
 };
 
 /** Lance l'agent sur un fil, et rend son flux. */
-export async function* suivre(fil: string, dossier: string, demande: Demande) {
+export async function* suivre(
+  client: Client, fil: string, dossier: string, demande: Demande,
+) {
   await client.threads.create({
     threadId: fil,
     ifExists: "do_nothing", // le fil d'une conversation déjà commencée
-    metadata: { dossier, gestionnaire: demande.context.identifiant },
+    metadata: { dossier }, // le serveur ajoute le gestionnaire
   });
   const flux = client.runs.stream(fil, "agent", {
     ...demande,
@@ -34,10 +36,10 @@ export async function* suivre(fil: string, dossier: string, demande: Demande) {
   }
 }
 
-/** Le dernier fil d'un gestionnaire sur un dossier, s'il existe. */
-export async function retrouver(dossier: string, gestionnaire: string) {
+/** Son dernier fil sur un dossier, s'il existe. */
+export async function retrouver(client: Client, dossier: string) {
   const fils = await client.threads.search({
-    metadata: { dossier, gestionnaire },
+    metadata: { dossier },
     sortBy: "updated_at", sortOrder: "desc", limit: 1,
   });
   return fils.at(0);

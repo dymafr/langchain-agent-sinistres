@@ -18,7 +18,7 @@ const etats = new Map(); // un état par dossier : changer de dossier ne perd ri
 const dossier = () => serveur.dossiers.find((d) => d.id === choisi);
 const etat = () => etats.get(cle(choisi));
 /** Les dossiers du gestionnaire connecté ; tous, tant que le projet ne connaît pas de gestionnaires. */
-const suivis = () => { const g = serveur.gestionnaires?.find((x) => x.identifiant === connecte); return g ? serveur.dossiers.filter((d) => g.dossiers.includes(d.id)) : serveur.dossiers; };
+const suivis = () => { if (serveur.session !== undefined) return serveur.dossiers; const g = serveur.gestionnaires?.find((x) => x.identifiant === connecte); return g ? serveur.dossiers.filter((d) => g.dossiers.includes(d.id)) : serveur.dossiers; };
 const cle = (d) => (connecte ? `${connecte} ${d}` : d); // un état par gestionnaire et par dossier
 const occupe = () => [...etats.values()].some((e) => ["cours", "reprise"].includes(e.statut));
 
@@ -31,11 +31,21 @@ function poser(id, html) {
 }
 const puce = (statut) => `<span class="puce ${statut}">${STATUTS[statut]}</span>`;
 
+/** Personne n'est connecté : ni dossier, ni conversation. */
+function accueillir() {
+  for (const id of ["dossiers", "statut", "faits", "declaration", "configuration", "accord", "plan", "mesures", "appels", "journal"]) poser(id, "");
+  poser("titre", "<h1>Connectez-vous</h1>");
+  poser("messages", '<div class="vide"><strong>Aucun dossier</strong><p>Vos dossiers s\'affichent une fois connecté.</p></div>');
+  $("lancer").disabled = $("poser").disabled = true;
+}
+const choix = (g) => `<option value="${g.identifiant}"${g.identifiant === connecte ? " selected" : ""}>${net(g.nom)}</option>`;
+
 function dessiner() {
+  poser("connexion", serveur.gestionnaires?.length ? `<label for="gestionnaire">Connecté</label><select id="gestionnaire"${occupe() ? " disabled" : ""}>${connecte ? "" : "<option>Personne</option>"}${serveur.gestionnaires.map(choix).join("")}</select>` : "");
+  poser("version", `<b>agent-sinistres</b><span class="mono">v${serveur.version.replace(/\.0$/, "")}</span>`);
+  if (!choisi) return accueillir();
   const d = dossier(), e = etat();
   poser("dossiers", suivis().map((x) => `<button data-dossier="${x.id}" ${x.id === choisi ? 'aria-current="page"' : ""}><span class="mono">${x.id}</span><i class="point ${etats.get(cle(x.id)).statut}" title="${STATUTS[etats.get(cle(x.id)).statut]}"></i><small>${net(x.titre)}</small></button>`).join(""));
-  poser("connexion", serveur.gestionnaires?.length ? `<label for="gestionnaire">Connecté</label><select id="gestionnaire"${occupe() ? " disabled" : ""}>${serveur.gestionnaires.map((g) => `<option value="${g.identifiant}"${g.identifiant === connecte ? " selected" : ""}>${net(g.nom)}</option>`).join("")}</select>` : "");
-  poser("version", `<b>agent-sinistres</b><span class="mono">v${serveur.version.replace(/\.0$/, "")}</span>`);
   poser("titre", `<p class="fil">Dossiers / <span class="mono">${d.id}</span></p><h1>${net(d.titre)}</h1>`);
   poser("statut", puce(e.statut));
   poser("faits", [["Déclaré par", d.assure], ["Lieu", d.lieu], ["Sinistre du", d.date]].map(([nom, valeur]) => `<div><small>${nom}</small>${net(valeur)}</div>`).join(""));
@@ -148,8 +158,13 @@ document.addEventListener("click", (c) => {
   choisi = id;
   dessiner();
 });
-document.addEventListener("change", (c) => {
+document.addEventListener("change", async (c) => {
   if (c.target.id !== "gestionnaire") return;
+  if (serveur.session !== undefined) { // la passerelle ouvre une session, puis n'envoie que les dossiers de cette personne
+    await fetch("/api/connexion", { method: "POST", body: JSON.stringify({ gestionnaire: c.target.value }) });
+    serveur = null;
+    return charger();
+  }
   connecte = c.target.value;
   preparer();
   dessiner();
@@ -184,7 +199,8 @@ async function charger() {
   const recu = await (await fetch("/api/console")).json();
   if (serveur?.demarrage === recu.demarrage) return;
   serveur = recu; // la passerelle a redémarré : le code de l'agent a changé
-  if (!serveur.gestionnaires?.some((g) => g.identifiant === connecte)) connecte = serveur.gestionnaires?.[0]?.identifiant ?? null;
+  if (serveur.session !== undefined) connecte = serveur.session?.identifiant ?? null;
+  else if (!serveur.gestionnaires?.some((g) => g.identifiant === connecte)) connecte = serveur.gestionnaires?.[0]?.identifiant ?? null;
   preparer();
   dessiner();
 }
@@ -194,11 +210,11 @@ function preparer() {
     etats.set(cle(d.id), nouvelEtat());
     reprendre(d.id);
   }
-  if (!suivis().some((d) => d.id === choisi)) choisi = suivis()[0].id;
+  if (!suivis().some((d) => d.id === choisi)) choisi = suivis()[0]?.id ?? null;
 }
 /** Avec Agent Server, la conversation est gardée là-bas : on la relit à l'ouverture, et tant que l'agent travaille. */
 async function reprendre(id) {
-  const e = etats.get(cle(id)), adresse = `/api/fil?dossier=${id}&gestionnaire=${connecte ?? ""}`;
+  const e = etats.get(cle(id)), adresse = `/api/fil?dossier=${id}`;
   const fil = await fetch(adresse).then((r) => (r.ok ? r.json() : null), () => null);
   if (!fil || (e.conversation && e.conversation !== fil.conversation) || e.statut === "cours") return; // une demande est partie entre-temps
   const statut = { busy: "reprise", interrupted: "attente", error: "erreur" }[fil.statut] ?? "termine";

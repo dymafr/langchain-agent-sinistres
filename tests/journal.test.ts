@@ -58,13 +58,15 @@ test("un gestionnaire d'un autre dossier ne décide rien", async () => {
   assert.deepEqual(await relire(fil), []);
 });
 
-test("la signature vient du programme, pas de la réponse", async () => {
+test("la signature vient du graphe, pas de la réponse", async () => {
   const fil = await arreter();
   const ruse = { decision: "approuver", auteur: "k.haddad", le: "hier" };
   await repondre(fil, ruse, "c.dumont");
   await points.deleteThread(fil);
 
-  assert.equal((await relire(fil))[0]!.auteur, "c.dumont");
+  const [ligne] = await relire(fil);
+  assert.equal(ligne!.auteur, "c.dumont");
+  assert.ok(Date.now() - ligne!.prise_le.getTime() < 60_000);
 });
 
 test("noter deux fois la même décision n'ajoute qu'une ligne", async () => {

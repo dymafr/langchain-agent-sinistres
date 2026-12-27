@@ -4,5 +4,9 @@
     "agent": "./src/agent.ts:agent",
     "instruction": "./src/instruction.ts:instruction"
   },
+  "auth": {
+    "path": "./src/auth.ts:auth",
+    "disable_studio_auth": true
+  },
   "env": ".env"
 }

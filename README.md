@@ -38,6 +38,7 @@ docker compose down -v        # la supprimer, avec ses données
 | --- | --- |
 | `npm run console` | Ouvre la console sur http://localhost:3000 et relance l'agent à chaque modification du code |
 | `npm run serveur` | Lance Agent Server en développement, sur le port 2024 ; ajoutez `AGENT_SERVER_URL` dans `.env` pour que la console s'en serve |
+| `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
 | `npm run conversation` | Pose deux questions, la seconde avec tout l'échange |
@@ -67,7 +68,9 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
 | `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
 | `src/serveur.ts` | Ce que l'application demande à Agent Server |
+| `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `langgraph.json` | Les graphes que le serveur charge |
+| `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |
 | `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
 | `donnees/` | Les dossiers de sinistre, les plans des logements, la base des contrats et les conditions générales |

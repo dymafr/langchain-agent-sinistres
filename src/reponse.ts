@@ -15,7 +15,7 @@ export const REPONSE = z.discriminatedUnion("decision", [
   }),
 ], "Répondez par approuver, modifier ou refuser.");
 
-/** La réponse, avec son auteur et sa date : notre programme les ajoute. */
+/** La réponse, avec son auteur et sa date : le graphe les ajoute. */
 export const REPONSE_SIGNEE = REPONSE.and(z.object({
   auteur: z.string(),
   le: z.iso.datetime(),

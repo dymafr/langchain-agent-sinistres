@@ -1,0 +1,7 @@
+{
+  "graphs": {
+    "agent": "./src/agent.ts:agent",
+    "instruction": "./src/instruction.ts:instruction"
+  },
+  "env": ".env"
+}

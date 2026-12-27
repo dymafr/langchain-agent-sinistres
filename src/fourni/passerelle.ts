@@ -10,6 +10,7 @@ import type { Dossier, Evenement } from "./evenements.ts";
 import { expliquer } from "./erreurs.ts";
 import { creerSuiviDistant, relire } from "./distant.ts";
 import { decrireAgent } from "./description.ts";
+import { CHOIX_LIBRE, lireSession, ouvrirSession } from "./connexion.ts";
 
 const RACINE = join(import.meta.dirname, "../..");
 const PORT = Number(process.env.PORT ?? 3000);
@@ -32,7 +33,7 @@ const reglagesDeTrace = await chargerTraces();
 const ouvrirFil = await chargerConversations();
 /** Agent Server, dès que AGENT_SERVER_URL est dans .env : l'agent tourne alors là-bas, et src/serveur.ts lui parle. */
 const serveur = process.env.AGENT_SERVER_URL ? await import(join(RACINE, "src/serveur.ts")) : undefined;
-/** Les gestionnaires, dès que src/contexte.ts existe. Un menu de la console remplace ici la connexion, et la console trie elle-même la liste des dossiers. En production, l'identité vient de la session vérifiée par votre serveur, et il n'envoie que les dossiers de cette personne. */
+/** Les gestionnaires, dès que src/contexte.ts existe. Sans Agent Server, un menu de la console remplace la connexion. Avec lui, l'identité vient de la session (connexion.ts), et la passerelle n'envoie que les dossiers de cette personne. */
 const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
 async function chargerAgent(): Promise<{ agent: any; erreur?: string }> {
@@ -76,14 +77,14 @@ const presenter = (d: Dossier) => `Dossier ${d.id}, ${d.titre.toLowerCase()}.\nD
 type Ecrire = (e: Evenement & { t: number }) => void;
 
 /** La même exécution, sur Agent Server. L'écran peut se fermer : là-bas, l'agent finit. */
-async function executerLaBas(dossier: string, demande: object, conversation: string, context: unknown, ecrire: Ecrire, ferme: AbortSignal) {
+async function executerLaBas(dossier: string, demande: object, conversation: string, jeton: string, ecrire: Ecrire, ferme: AbortSignal) {
   const depart = performance.now();
   const envoyer = (e: Evenement) => ferme.aborted || ecrire({ t: Math.round(performance.now() - depart), ...e });
   envoyer({ type: "execution.debut" });
   try {
     const traduire = creerAdaptateur(description?.etapes), suivre = creerSuiviDistant(calculerCout);
     let enAttente = false;
-    for await (const [espace, mode, donnees] of serveur.suivre(conversation, dossier, { ...demande, context })) {
+    for await (const [espace, mode, donnees] of serveur.suivre(serveur.clientDe(jeton), conversation, dossier, demande)) {
       if (ferme.aborted) return; // plus personne ne lit : le serveur, lui, continue
       for (const evenement of [...suivre(mode, donnees), ...traduire(espace, mode, relire(mode, donnees))]) {
         enAttente ||= evenement.type === "interruption";
@@ -99,8 +100,8 @@ async function executerLaBas(dossier: string, demande: object, conversation: str
 }
 
 /** Ce qui s'est dit sur le dernier fil d'un dossier : la console le montre à l'ouverture. */
-async function relireFil(dossier: string, gestionnaire: string) {
-  const fil = await serveur?.retrouver(dossier, gestionnaire);
+async function relireFil(dossier: string, jeton: string) {
+  const fil = await serveur.retrouver(serveur.clientDe(jeton), dossier);
   if (!fil) return null;
   const messages = (fil.values?.messages ?? []).flatMap((m: any) => {
     const texte = typeof m.content === "string" ? m.content : (m.content ?? []).map((b: any) => b.text ?? "").join("");
@@ -145,19 +146,32 @@ async function executer(entree: unknown, conversation: string, context: unknown,
 
 async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
   const { pathname, searchParams } = new URL(requete.url ?? "/", "http://localhost");
+  const connexion = serveur && lireSession(requete), moi = gestionnaires.find((g) => g.identifiant === connexion?.identifiant);
   if (requete.method === "GET" && pathname === "/api/console") {
-    return envoyerJson(reponse, 200, { version, demarrage, dossiers: dossiers.map((d) => ({ ...d, message: presenter(d) })), plans, gestionnaires, agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT });
+    const visibles = serveur ? dossiers.filter((d) => moi?.dossiers.includes(d.id)) : dossiers;
+    return envoyerJson(reponse, 200, {
+      version, demarrage, dossiers: visibles.map((d) => ({ ...d, message: presenter(d) })), plans: Object.fromEntries(visibles.map((d) => [d.id, plans[d.id]])),
+      gestionnaires: serveur ? (CHOIX_LIBRE ? gestionnaires.map(({ identifiant, nom }) => ({ identifiant, nom })) : []) : gestionnaires,
+      ...(serveur && { session: moi ? { identifiant: moi.identifiant, nom: moi.nom } : null }),
+      agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT,
+    });
   }
   if (requete.method === "GET" && pathname === "/api/fil") {
-    const { dossier = "", gestionnaire = "" } = Object.fromEntries(searchParams);
-    const connu = gestionnaires.find((g) => g.identifiant === gestionnaire)?.dossiers.includes(dossier);
-    return envoyerJson(reponse, 200, connu ? await relireFil(dossier, gestionnaire).catch(() => null) : null);
+    const dossier = searchParams.get("dossier") ?? "";
+    return envoyerJson(reponse, 200, connexion && moi?.dossiers.includes(dossier) ? await relireFil(dossier, connexion.jeton).catch(() => null) : null);
+  }
+  if (requete.method === "POST" && pathname === "/api/connexion") {
+    const demande = await lireCorps(requete), choisi = CHOIX_LIBRE && serveur && gestionnaires.find((g) => g.identifiant === demande?.gestionnaire);
+    if (!choisi) return envoyerJson(reponse, 404, { erreur: "Connexion refusée." });
+    ouvrirSession(reponse, choisi.identifiant);
+    return envoyerJson(reponse, 200, { nom: choisi.nom });
   }
   if (requete.method === "POST" && pathname.startsWith("/api/")) {
+    if (serveur && !connexion) return envoyerJson(reponse, 401, { erreur: "Votre session est finie : reconnectez-vous." });
     const corps = await lireCorps(requete);
     const dossier = dossiers.find((d) => d.id === corps?.dossierId);
     if (!dossier) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." });
-    const gestionnaire = gestionnaires.find((g) => g.identifiant === (corps.gestionnaire ?? gestionnaires[0]?.identifiant));
+    const gestionnaire = serveur ? moi : gestionnaires.find((g) => g.identifiant === (corps.gestionnaire ?? gestionnaires[0]?.identifiant));
     if (gestionnaires.length && !gestionnaire?.dossiers.includes(dossier.id)) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." }); // la même réponse : elle ne dit pas que le dossier existe
     const contexte = gestionnaire && await contexteDe!(gestionnaire.identifiant);
     const conversation = corps.conversation ?? randomUUID();
@@ -174,7 +188,7 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
       reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruptionId, decision: corps.decision })}\n`);
     }
     if (serveur) {
-      await executerLaBas(dossier.id, entree instanceof Command ? { command: { resume: entree.resume } } : { input: entree }, conversation, contexte, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
+      await executerLaBas(dossier.id, entree instanceof Command ? { command: { resume: entree.resume } } : { input: entree }, conversation, connexion!.jeton, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);
       return void reponse.end();
     }
     const fil = gestionnaire && ouvrirFil ? await ouvrirFil(gestionnaire.identifiant, conversation) : conversation;
