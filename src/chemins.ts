@@ -1,6 +1,7 @@
 // Les chemins d'un dossier : du code choisit, d'après l'état.
-import { Send } from "@langchain/langgraph";
+import { END, Send } from "@langchain/langgraph";
 import type { Fiche } from "./fiche.ts";
+import { SEUIL } from "./indemnite.ts";
 
 /** Un blessé : une personne prend la suite. Sinon, les deux lectures. */
 export function selonFiche({ fiche }: { fiche?: Fiche }) {
@@ -15,4 +16,9 @@ export function selonRegles(
   if (refus!.length > 0) return "refuser";
   if (pieces.length === 0) return "rediger";
   return pieces.map((piece) => new Send("analyser", { piece }));
+}
+
+/** Au-dessus du seuil : une personne répond. Sinon, c'est fini. */
+export function selonMontant({ indemnite = 0 }: { indemnite?: number }) {
+  return indemnite > SEUIL ? "accorder" : END;
 }

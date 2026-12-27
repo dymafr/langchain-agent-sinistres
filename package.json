@@ -44,6 +44,7 @@
     "delais": "node src/delais.ts",
     "decision": "node src/decision.ts",
     "revenir": "node --env-file-if-exists=.env src/revenir.ts",
+    "repondre": "node --env-file-if-exists=.env src/repondre.ts",
     "studio": "langgraphjs dev",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

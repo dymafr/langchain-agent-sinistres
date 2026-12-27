@@ -2,18 +2,19 @@
 import { randomUUID } from "node:crypto";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  Command, END, MessagesValue, ReducedValue, START, StateGraph,
-  StateSchema, type GraphNode, type LangGraphRunnableConfig,
-  type NodeError,
+  Command, END, interrupt, MessagesValue, ReducedValue, START,
+  StateGraph, StateSchema, type GraphNode,
+  type LangGraphRunnableConfig, type NodeError,
 } from "@langchain/langgraph";
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
 import { agent } from "./agent.ts";
 import { PanneBase } from "./base.ts";
-import { selonFiche, selonRegles } from "./chemins.ts";
+import { selonFiche, selonMontant, selonRegles } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
+import { calculer, DEVIS, lireDevis, SEUIL } from "./indemnite.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
 import { points } from "./points.ts";
@@ -37,6 +38,9 @@ export const ETAT = new StateSchema({
   }),
   avis: z.string().optional(),
   defauts: z.array(z.string()).optional(),
+  devis: DEVIS.optional(),
+  indemnite: z.number().optional(), // en euros
+  accord: z.boolean().optional(), // la réponse d'une personne
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -124,6 +128,23 @@ const conseiller: EtapeRedaction = async (
   return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
 };
 
+const chiffrer: Etape = async ({ dossier }, execution) => {
+  const devis = await lireDevis(dossier);
+  if (!devis) return {}; // rien à chiffrer
+  const contrat = await lireContrat.invoke({ dossier }, execution);
+  return { devis, indemnite: calculer(devis, contrat) };
+};
+
+/** Ce que la personne doit savoir pour répondre. */
+export type Question = { dossier: string; montant: number; seuil: number };
+
+const accorder: Etape = ({ dossier, indemnite }) => {
+  const question = { dossier, montant: indemnite!, seuil: SEUIL };
+  // Le graphe s'arrête ici. La réponse revient comme un résultat.
+  const accord = interrupt<Question, boolean>(question);
+  return { accord };
+};
+
 export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("lire", lire)
   .addNode("consulter", consulter, {
@@ -138,6 +159,10 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
     errorHandler: signaler,
   })
   .addNode("rediger", redaction(conseiller))
+  .addNode("chiffrer", chiffrer, {
+    retryPolicy: { retryOn: (e) => e instanceof PanneBase },
+  })
+  .addNode("accorder", accorder)
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
@@ -147,5 +172,7 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("analyser", "rediger")
   .addEdge("alerter", END)
   .addEdge("refuser", END)
-  .addEdge("rediger", END)
+  .addEdge("rediger", "chiffrer")
+  .addConditionalEdges("chiffrer", selonMontant, ["accorder", END])
+  .addEdge("accorder", END)
   .compile({ checkpointer: points }); // un point par tour
