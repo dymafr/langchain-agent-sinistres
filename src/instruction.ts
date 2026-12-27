@@ -14,8 +14,8 @@ import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
+import { redaction, type EtapeRedaction } from "./redaction.ts";
 import { motifsDeRefus } from "./regles.ts";
-import { relire } from "./relecture.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -34,7 +34,6 @@ export const ETAT = new StateSchema({
   }),
   avis: z.string().optional(),
   defauts: z.array(z.string()).optional(),
-  essais: z.number().default(0), // combien d'avis l'agent a écrits
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -98,7 +97,7 @@ const analyser = async (
   return { constats: [await constater(piece)] };
 };
 
-const conseiller: Etape = async (
+const conseiller: EtapeRedaction = async (
   { messages, constats, essais }, { context },
 ) => {
   const liste = constats.join("\n") || "aucune.";
@@ -118,16 +117,15 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("alerter", alerter)
   .addNode("refuser", refuser)
   .addNode("analyser", analyser)
-  .addNode("conseiller", conseiller)
-  .addNode("relire", relire, { ends: ["conseiller", END] })
+  .addNode("rediger", redaction(conseiller))
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
   .addEdge(["consulter", "chercher"], "controler")
   .addConditionalEdges("controler", selonRegles,
-    ["refuser", "analyser", "conseiller"])
-  .addEdge("analyser", "conseiller")
+    ["refuser", "analyser", "rediger"])
+  .addEdge("analyser", "rediger")
   .addEdge("alerter", END)
   .addEdge("refuser", END)
-  .addEdge("conseiller", "relire")
+  .addEdge("rediger", END)
   .compile();

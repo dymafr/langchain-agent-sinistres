@@ -1,7 +1,7 @@
 // La relecture d'un avis : du code le contrôle, puis choisit la suite.
 import { Command, END } from "@langchain/langgraph";
 import { HumanMessage } from "langchain";
-import type { ETAT } from "./instruction.ts";
+import type { BROUILLON } from "./redaction.ts";
 
 const MOTS_MAX = 60;
 const ESSAIS_MAX = 3;
@@ -18,7 +18,7 @@ export function defautsDe(avis: string) {
 }
 
 type Suite = Command<
-  unknown, typeof ETAT.Update, "conseiller" | typeof END
+  unknown, typeof BROUILLON.Update, "conseiller" | typeof END
 >;
 
 /** Trois issues, et pour chacune : ce qu'on écrit, où l'on va. */

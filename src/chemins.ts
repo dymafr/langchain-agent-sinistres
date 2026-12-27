@@ -13,6 +13,6 @@ export function selonRegles(
   { refus, pieces }: { refus?: string[]; pieces: string[] },
 ) {
   if (refus!.length > 0) return "refuser";
-  if (pieces.length === 0) return "conseiller";
+  if (pieces.length === 0) return "rediger";
   return pieces.map((piece) => new Send("analyser", { piece }));
 }

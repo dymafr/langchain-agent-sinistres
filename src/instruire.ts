@@ -14,16 +14,19 @@ const flux = await instruction.stream(
   {
     context: await contexteDe(gestionnaire),
     streamMode: "updates",
-    recursionLimit: 12, // en tours : dix suffisent au plus long parcours
+    subgraphs: true,
+    recursionLimit: 12, // en tours, graphe par graphe : six au plus
     maxConcurrency: 4, // étapes en même temps : jamais moins de 2
   },
 );
-for await (const morceau of flux) {
+for await (const [chemin, morceau] of flux) {
+  if (chemin.length > 1) continue; // les étapes de l'agent lui-même
+  const marge = "  ".repeat(chemin.length); // celles de la rédaction
   for (const [etape, ajout] of Object.entries(morceau)) {
-    console.log(`${etape} : ${Object.keys(ajout).join(", ")}`);
+    console.log(`${marge}${etape} : ${Object.keys(ajout).join(", ")}`);
     if (ajout.refus?.length) console.log(ajout.refus);
     if (ajout.constats) console.log(ajout.constats);
-    if (ajout.avis) console.log(ajout.avis);
+    if (ajout.avis && !marge) console.log(ajout.avis); // pas les brouillons
     if (ajout.defauts?.length) console.log(ajout.defauts);
   }
 }

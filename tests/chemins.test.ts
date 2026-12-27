@@ -21,11 +21,11 @@ test("un motif suffit pour refuser, même avec des pièces", () => {
   assert.equal(selonRegles({ refus, pieces: ["salon.jpg"] }), "refuser");
 });
 
-test("une analyse par pièce, et l'agent s'il n'y en a aucune", () => {
+test("une analyse par pièce, et la rédaction s'il n'y en a aucune", () => {
   const pieces = ["cuisine.jpg", "facture.pdf"];
   assert.deepEqual(selonRegles({ refus: [], pieces }), [
     new Send("analyser", { piece: "cuisine.jpg" }),
     new Send("analyser", { piece: "facture.pdf" }),
   ]);
-  assert.equal(selonRegles({ refus: [], pieces: [] }), "conseiller");
+  assert.equal(selonRegles({ refus: [], pieces: [] }), "rediger");
 });
