@@ -23,7 +23,7 @@ test("vétusté, puis franchise, sans dépasser le plafond", () => {
 test("seul un montant au-dessus du seuil demande un accord", () => {
   assert.equal(selonMontant({ indemnite: 1000.01 }), "accorder");
   assert.equal(selonMontant({ indemnite: 1000 }), END);
-  assert.equal(selonMontant({}), END); // pas de devis, pas de montant
+  assert.equal(selonMontant({}), "demander"); // pas de devis
 });
 
 /** Un dossier arrêté sur sa question, tel que l'étape rediger le laisse. */

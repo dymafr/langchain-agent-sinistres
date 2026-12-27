@@ -4,9 +4,12 @@ import * as z from "zod";
 
 export const SEUIL = 1_000; // en euros : au-delà, une personne décide
 
+const COUT = "Le coût du devis est un nombre, en euros.";
+const VETUSTE = "La vétusté est un nombre, de 0 à 100.";
+
 export const DEVIS = z.object({
-  cout: z.number(), // en euros
-  vetuste: z.number(), // en % : l'âge de ce qu'on remplace
+  cout: z.number(COUT).positive(COUT),
+  vetuste: z.number(VETUSTE).min(0, VETUSTE).max(100, VETUSTE), // en %
 });
 type Contrat = { franchise_en_euros: number; plafond_en_euros: number };
 

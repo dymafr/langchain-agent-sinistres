@@ -13,6 +13,7 @@ import { PanneBase } from "./base.ts";
 import { selonFiche, selonMontant, selonRegles } from "./chemins.ts";
 import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
+import { demanderPiece } from "./demandes.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { calculer, DEVIS, lireDevis, SEUIL } from "./indemnite.ts";
 import { lireContrat } from "./outils.ts";
@@ -39,6 +40,7 @@ export const ETAT = new StateSchema({
   }),
   avis: z.string().optional(),
   defauts: z.array(z.string()).optional(),
+  demande: z.string().optional(), // le devis, demandé à l'assuré
   devis: DEVIS.optional(),
   indemnite: z.number().optional(), // en euros
   reponse: REPONSE.optional(), // celle d'une personne
@@ -123,7 +125,8 @@ const conseiller: EtapeRedaction = async (
   const pieces = new HumanMessage(`Pièces du dossier :\n${liste}`);
   const reponse = await agent.invoke({ messages: [pieces, ...messages] }, {
     signal, // un délai dépassé coupe aussi l'appel en cours
-    context: context!, // ni fil ni checkpointer : il prend ceux du dossier
+    // Il donne un avis, il n'agit pas. Le fil est celui du dossier.
+    context: { ...context!, peutDemander: false },
   });
   const avis = reponse.messages.at(-1)!.text;
   return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
@@ -135,6 +138,20 @@ const chiffrer: Etape = async ({ dossier, ...etat }, execution) => {
   if (!devis) return {}; // rien à chiffrer
   const contrat = await lireContrat.invoke({ dossier }, execution);
   return { devis, indemnite: calculer(devis, contrat) };
+};
+
+/** Une étape à part : elle est finie quand l'attente commence. */
+const demander: Etape = async ({ dossier }, execution) => {
+  const demande = await demanderPiece.invoke(
+    { dossier, piece: "Devis" }, execution,
+  );
+  return { demande };
+};
+
+const attendre: Etape = ({ dossier }) => {
+  const question = { dossier, piece: "Devis" };
+  const devis = interrupt(question, { responseSchema: DEVIS });
+  return { devis };
 };
 
 /** Ce que la personne doit savoir pour répondre. */
@@ -167,6 +184,10 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("chiffrer", chiffrer, {
     retryPolicy: { retryOn: (e) => e instanceof PanneBase },
   })
+  .addNode("demander", demander, {
+    retryPolicy: { retryOn: (e) => e instanceof PanneBase },
+  })
+  .addNode("attendre", attendre)
   .addNode("accorder", accorder, { ends: ["chiffrer", END] })
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
@@ -178,5 +199,8 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("alerter", END)
   .addEdge("refuser", END)
   .addEdge("rediger", "chiffrer")
-  .addConditionalEdges("chiffrer", selonMontant, ["accorder", END])
+  .addConditionalEdges("chiffrer", selonMontant,
+    ["demander", "accorder", END])
+  .addEdge("demander", "attendre")
+  .addEdge("attendre", "chiffrer") // le contrat est relu, après l'attente
   .compile({ checkpointer: points }); // un point par tour

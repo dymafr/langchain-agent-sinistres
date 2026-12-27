@@ -24,7 +24,7 @@ async function avancer(entree: typeof depart | null) {
     durability: "sync", // chaque point est écrit avant le tour suivant
     streamMode: "updates",
     subgraphs: true,
-    recursionLimit: 12, // en tours, graphe par graphe : sept au plus
+    recursionLimit: 12, // en tours, graphe par graphe : huit au plus
     maxConcurrency: 4, // étapes en même temps : jamais moins de 2
   });
   for await (const [chemin, morceau] of flux) {
@@ -40,6 +40,7 @@ async function avancer(entree: typeof depart | null) {
       if (ajout.constats) console.log(ajout.constats);
       if (ajout.avis && !marge) console.log(ajout.avis); // sans brouillons
       if (ajout.defauts?.length) console.log(ajout.defauts);
+      if (ajout.demande) console.log(ajout.demande);
       if (ajout.indemnite) console.log(euros(ajout.indemnite));
     }
   }
@@ -66,7 +67,10 @@ if (values.avis && next.length === 0) {
   try {
     await avancer(next.length ? null : depart);
     const question = await questionPosee();
-    if (question) {
+    if (question?.piece) {
+      console.log(`Pièce attendue : ${question.piece}.`);
+      console.log(`À son arrivée : npm run recevoir ${fil.thread_id} <coût>`);
+    } else if (question) {
       console.log(`Accord demandé : ${euros(question.montant)}.`);
       console.log(`Répondre : npm run repondre ${fil.thread_id} approuver`);
     }

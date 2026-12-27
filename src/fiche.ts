@@ -5,7 +5,8 @@ import { verifierAcces, type Execution } from "./contexte.ts";
 import { modele } from "./modele.ts";
 
 export const FICHE = z.object({
-  cause: z.enum(["Eau", "Vol", "Bris de glace", "Incendie", "Autre"]),
+  cause: z.enum(["Eau", "Vol", "Bris de glace", "Incendie", "Autre"])
+    .describe("La garantie visée. Vitre cassée, même par l'orage : bris"),
   date: z.string().nullable()
     .describe("Date du sinistre, AAAA-MM-JJ, null si inconnue"),
   zones: z.array(z.object({

@@ -18,7 +18,8 @@ export function selonRegles(
   return pieces.map((piece) => new Send("analyser", { piece }));
 }
 
-/** Au-dessus du seuil : une personne répond. Sinon, c'est fini. */
-export function selonMontant({ indemnite = 0 }: { indemnite?: number }) {
+/** Sans devis, on le demande. Au-dessus du seuil, un accord. */
+export function selonMontant({ indemnite }: { indemnite?: number }) {
+  if (indemnite === undefined) return "demander";
   return indemnite > SEUIL ? "accorder" : END;
 }
