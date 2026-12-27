@@ -1,10 +1,9 @@
 // npm run instruire ORM-2041 "autre déclaration" : un dossier, étape par étape.
-import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { createInterface } from "node:readline/promises";
 import { reseau } from "./artisans.ts";
 import { contexteDe } from "./contexte.ts";
 import { instruction } from "./instruction.ts";
+import { nommerFil } from "./points.ts";
 
 const [dossier = "ORM-2041", autre] = process.argv.slice(2);
 const texte = await readFile("donnees/declarations.json", "utf8");
@@ -12,7 +11,7 @@ const { gestionnaire, date, declaration, pieces } =
   JSON.parse(texte)[dossier];
 
 const depart = { dossier, date, declaration: autre ?? declaration, pieces };
-const fil = { thread_id: randomUUID() }; // un fil par instruction
+const fil = { thread_id: nommerFil(depart) }; // le même à chaque lancement
 const context = await contexteDe(gestionnaire);
 
 /** Fait avancer le dossier. Sans départ, il reprend au dernier point. */
@@ -28,8 +27,11 @@ async function avancer(entree: typeof depart | null) {
   for await (const [chemin, morceau] of flux) {
     if (chemin.length > 1) continue; // les étapes de l'agent lui-même
     const marge = "  ".repeat(chemin.length); // celles de la rédaction
+    // À la reprise, une étape finie avant la panne revient avec cette marque.
+    const suite = "__metadata__" in morceau ? " (déjà faite)" : "";
     for (const [etape, ajout] of Object.entries(morceau)) {
-      console.log(`${marge}${etape} : ${Object.keys(ajout).join(", ")}`);
+      if (etape === "__metadata__") continue;
+      console.log(`${marge}${etape} : ${Object.keys(ajout).join(", ")}${suite}`);
       if (ajout.refus?.length) console.log(ajout.refus);
       if (ajout.constats) console.log(ajout.constats);
       if (ajout.avis && !marge) console.log(ajout.avis); // sans brouillons
@@ -38,19 +40,18 @@ async function avancer(entree: typeof depart | null) {
   }
 }
 
-const clavier = createInterface(process.stdin, process.stdout);
-let entree: typeof depart | null = depart;
-while (true) {
+const { values, next } = await instruction.getState({ configurable: fil });
+console.log(`Fil ${fil.thread_id}`);
+if (values.avis && next.length === 0) {
+  console.log(`Déjà instruit.\n${values.avis}`);
+} else {
+  if (next.length) console.log(`Reprise. Il reste : ${next.join(", ")}.`);
   try {
-    await avancer(entree);
-    break;
+    await avancer(next.length ? null : depart);
   } catch (erreur) {
-    const { next } = await instruction.getState({ configurable: fil });
     console.log(String(erreur).split("\n")[0]); // la cause, en une ligne
-    console.log(`Dossier arrêté. Il reste : ${next.join(", ")}.`);
-    await clavier.question("Entrée pour reprendre. ");
-    entree = null;
+    console.log("Dossier arrêté. Relancez la même commande pour le reprendre.");
+    process.exitCode = 1;
   }
 }
-clavier.close();
 await reseau.close(); // sinon, le programme ne rend pas la main

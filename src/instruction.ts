@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  END, MemorySaver, MessagesValue, ReducedValue, START, StateGraph,
+  END, MessagesValue, ReducedValue, START, StateGraph,
   StateSchema, type GraphNode, type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
 import { AIMessage, HumanMessage } from "langchain";
@@ -14,6 +14,7 @@ import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
+import { points } from "./points.ts";
 import { redaction, type EtapeRedaction } from "./redaction.ts";
 import { motifsDeRefus } from "./regles.ts";
 
@@ -103,7 +104,7 @@ const conseiller: EtapeRedaction = async (
   const liste = constats.join("\n") || "aucune.";
   const pieces = new HumanMessage(`Pièces du dossier :\n${liste}`);
   const reponse = await agent.invoke({ messages: [pieces, ...messages] }, {
-    context: context!, configurable: { thread_id: randomUUID() },
+    context: context!, // ni fil ni checkpointer : il prend ceux du dossier
   });
   const avis = reponse.messages.at(-1)!.text;
   return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
@@ -128,4 +129,4 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("alerter", END)
   .addEdge("refuser", END)
   .addEdge("rediger", END)
-  .compile({ checkpointer: new MemorySaver() }); // un point par tour
+  .compile({ checkpointer: points }); // un point par tour
