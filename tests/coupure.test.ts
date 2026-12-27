@@ -35,13 +35,14 @@ test("une étape reprise ne refait pas ses appels terminés", async () => {
   assert.deepEqual(appels, ["cuisine", "salon"]); // la cuisine, une fois
 });
 
-test("un fil réservé ne se prend pas deux fois", async () => {
+test("un fil réservé ne se prend pas deux fois", { timeout: 10_000 }, async () => {
   const fil = `essai/${randomUUID()}`;
   const liberer = await reserver(fil);
   assert.ok(liberer);
   assert.equal(await reserver(fil), null);
   liberer();
-  const encore = await reserver(fil);
-  assert.ok(encore);
+  // PostgreSQL rend le fil dès qu'il voit la connexion fermée.
+  let encore = null;
+  while (!encore) encore = await reserver(fil);
   encore();
 });
