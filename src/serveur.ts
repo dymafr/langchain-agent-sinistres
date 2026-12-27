@@ -1,5 +1,6 @@
 // Le serveur d'agents, vu de notre application.
 import { Client } from "@langchain/langgraph-sdk";
+import { AIMessage } from "langchain";
 
 /** Un client au nom d'un gestionnaire : son jeton part avec chaque demande. */
 export const clientDe = (jeton: string) => new Client({
@@ -43,4 +44,23 @@ export async function retrouver(client: Client, dossier: string) {
     sortBy: "updated_at", sortOrder: "desc", limit: 1,
   });
   return fils.at(0);
+}
+
+/** Pose une question sur un fil neuf, et rend la réponse de l'agent. */
+export async function interroger(
+  client: Client, dossier: string, question: string,
+) {
+  const { thread_id: fil } = await client.threads.create({
+    metadata: { dossier },
+  });
+  const content = `Dossier ${dossier}. ${question}`;
+  const etat = await client.runs.wait(fil, "agent", {
+    input: { messages: [{ role: "user", content }] },
+  }) as { messages: any[] };
+
+  const { status } = await client.threads.get(fil);
+  if (status === "interrupted") { // l'agent s'est arrêté pour demander
+    return "L'agent attend votre accord. Répondez dans la console.";
+  }
+  return new AIMessage(etat.messages.at(-1)).text;
 }
