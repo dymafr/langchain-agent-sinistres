@@ -27,6 +27,19 @@ export async function interroger(noms: string[], question: string) {
   return modele.invoke([message]);
 }
 
+const CONSIGNE = `Décris les dégâts visibles, ou les travaux et le total TTC.
+Une phrase, sans mise en forme.`;
+
+/** Ce que montre une pièce, en une ligne. Un échec se dit aussi. */
+export async function constater(nom: string) {
+  try {
+    const reponse = await interroger([nom], CONSIGNE);
+    return `${nom} : ${reponse.text}`;
+  } catch {
+    return `${nom} : analyse impossible, à regarder par une personne.`;
+  }
+}
+
 if (import.meta.main) {
   const essais: [string[], string][] = [
     [["cuisine.jpg"], "Décris les dégâts visibles, en deux phrases, sans mise en forme."],

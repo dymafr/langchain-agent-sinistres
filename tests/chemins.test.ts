@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { END } from "@langchain/langgraph";
+import { END, Send } from "@langchain/langgraph";
 import {
   selonFiche, selonRegles, selonRelecture,
 } from "../src/chemins.ts";
@@ -18,9 +18,18 @@ test("personne n'est blessé, ou rien n'est dit : les deux lectures", () => {
   }
 });
 
-test("un motif suffit pour refuser, aucun motif mène à l'agent", () => {
-  assert.equal(selonRegles({ refus: ["Le contrat a pris fin."] }), "refuser");
-  assert.equal(selonRegles({ refus: [] }), "conseiller");
+test("un motif suffit pour refuser, même avec des pièces", () => {
+  const refus = ["Le contrat a pris fin."];
+  assert.equal(selonRegles({ refus, pieces: ["salon.jpg"] }), "refuser");
+});
+
+test("une analyse par pièce, et l'agent s'il n'y en a aucune", () => {
+  const pieces = ["cuisine.jpg", "facture.pdf"];
+  assert.deepEqual(selonRegles({ refus: [], pieces }), [
+    new Send("analyser", { piece: "cuisine.jpg" }),
+    new Send("analyser", { piece: "facture.pdf" }),
+  ]);
+  assert.equal(selonRegles({ refus: [], pieces: [] }), "conseiller");
 });
 
 test("un défaut renvoie à l'agent, trois essais au plus", () => {

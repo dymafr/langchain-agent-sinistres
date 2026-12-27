@@ -2,16 +2,19 @@
   "ORM-2041": {
     "gestionnaire": "c.dumont",
     "date": "2026-03-14",
-    "declaration": "Le flexible sous l'évier a lâché cette nuit. La cuisine est inondée et l'eau a gagné le parquet du salon."
+    "declaration": "Le flexible sous l'évier a lâché cette nuit. La cuisine est inondée et l'eau a gagné le parquet du salon.",
+    "pieces": ["cuisine.jpg", "salon.jpg", "facture.pdf"]
   },
   "ORM-2063": {
     "gestionnaire": "k.haddad",
     "date": "2026-03-14",
-    "declaration": "En rentrant, j'ai trouvé la fenêtre du bureau forcée. L'ordinateur et une montre ont disparu."
+    "declaration": "En rentrant, j'ai trouvé la fenêtre du bureau forcée. L'ordinateur et une montre ont disparu.",
+    "pieces": []
   },
   "ORM-2058": {
     "gestionnaire": "c.dumont",
     "date": "2026-03-14",
-    "declaration": "Une branche est tombée pendant l'orage. La baie vitrée du salon est brisée, des éclats couvrent le sol."
+    "declaration": "Une branche est tombée pendant l'orage. La baie vitrée du salon est brisée, des éclats couvrent le sol.",
+    "pieces": []
   }
 }

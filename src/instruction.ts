@@ -2,8 +2,8 @@
 import { randomUUID } from "node:crypto";
 import type { StructuredToolInterface } from "@langchain/core/tools";
 import {
-  END, MessagesValue, START, StateGraph, StateSchema, type GraphNode,
-  type LangGraphRunnableConfig,
+  END, MessagesValue, ReducedValue, START, StateGraph, StateSchema,
+  type GraphNode, type LangGraphRunnableConfig,
 } from "@langchain/langgraph";
 import { AIMessage, HumanMessage } from "langchain";
 import * as z from "zod";
@@ -13,6 +13,7 @@ import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { lireContrat } from "./outils.ts";
+import { constater } from "./pieces.ts";
 import { motifsDeRefus } from "./regles.ts";
 import { defautsDe } from "./relecture.ts";
 
@@ -21,12 +22,16 @@ export const ETAT = new StateSchema({
   dossier: z.string(),
   date: z.iso.date(), // celle du sinistre
   declaration: z.string(),
+  pieces: z.array(z.string()), // les fichiers reçus
   fiche: FICHE.optional(),
   contrat: z.object({
     garanties: z.array(z.string()),
     valable_jusqu_au: z.string(),
   }).optional(),
   refus: z.array(z.string()).optional(),
+  constats: new ReducedValue(z.array(z.string()).default(() => []), {
+    reducer: (constats, ajout) => [...constats, ...ajout],
+  }),
   avis: z.string().optional(),
   defauts: z.array(z.string()).optional(),
   essais: z.number().default(0), // combien d'avis l'agent a écrits
@@ -86,8 +91,19 @@ Relisez le dossier avant d'écrire à l'assuré.`;
   return { avis };
 };
 
-const conseiller: Etape = async ({ messages, essais }, { context }) => {
-  const reponse = await agent.invoke({ messages }, {
+/** Une seule pièce : cette étape ne reçoit pas l'état du dossier. */
+const analyser = async (
+  { piece }: { piece: string },
+): Promise<typeof ETAT.Update> => {
+  return { constats: [await constater(piece)] };
+};
+
+const conseiller: Etape = async (
+  { messages, constats, essais }, { context },
+) => {
+  const liste = constats.join("\n") || "aucune.";
+  const pieces = new HumanMessage(`Pièces du dossier :\n${liste}`);
+  const reponse = await agent.invoke({ messages: [pieces, ...messages] }, {
     context: context!, configurable: { thread_id: randomUUID() },
   });
   const avis = reponse.messages.at(-1)!.text;
@@ -109,13 +125,16 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("controler", controler)
   .addNode("alerter", alerter)
   .addNode("refuser", refuser)
+  .addNode("analyser", analyser)
   .addNode("conseiller", conseiller)
   .addNode("relire", relire)
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
   .addEdge(["consulter", "chercher"], "controler")
-  .addConditionalEdges("controler", selonRegles, ["refuser", "conseiller"])
+  .addConditionalEdges("controler", selonRegles,
+    ["refuser", "analyser", "conseiller"])
+  .addEdge("analyser", "conseiller")
   .addEdge("alerter", END)
   .addEdge("refuser", END)
   .addEdge("conseiller", "relire")
