@@ -60,9 +60,7 @@ const { values, next } = await instruction.getState({ configurable: fil });
 console.log(`Fil ${fil.thread_id}`);
 if (values.avis && next.length === 0) {
   console.log(`Déjà instruit.\n${values.avis}`);
-  if (values.accord !== undefined) {
-    console.log(`Accord : ${values.accord ? "oui" : "non"}.`);
-  }
+  if (values.reponse) console.log("Réponse :", values.reponse);
 } else {
   if (next.length) console.log(`Reprise. Il reste : ${next.join(", ")}.`);
   try {
@@ -70,7 +68,7 @@ if (values.avis && next.length === 0) {
     const question = await questionPosee();
     if (question) {
       console.log(`Accord demandé : ${euros(question.montant)}.`);
-      console.log(`Répondre : npm run repondre ${fil.thread_id} oui`);
+      console.log(`Répondre : npm run repondre ${fil.thread_id} approuver`);
     }
   } catch (erreur) {
     console.log(String(erreur).split("\n")[0]); // la cause, en une ligne

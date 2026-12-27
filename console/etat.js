@@ -1,10 +1,10 @@
 // L'état d'un dossier. Il ne change que par recevoir(etat, evenement) : l'écran entier s'en déduit.
-export const nouvelEtat = () => ({ statut: "pret", conversation: null, messages: [], journal: [], appels: [], duree: 0, fiche: {}, erreur: null });
+export const nouvelEtat = () => ({ statut: "pret", conversation: null, messages: [], journal: [], appels: [], duree: 0, fiche: {}, attentes: [], erreur: null });
 
 /** Une nouvelle demande : le fil de la conversation continue, l'exécution affichée repart de zéro. */
 export function commencer(etat, question) {
   if (question) etat.messages.push({ auteur: "vous", texte: question });
-  Object.assign(etat, { statut: "cours", journal: [], appels: [], duree: 0, erreur: null });
+  Object.assign(etat, { statut: "cours", journal: [], appels: [], duree: 0, attentes: [], erreur: null });
 }
 
 export function recevoir(etat, e) {
@@ -42,6 +42,13 @@ export function recevoir(etat, e) {
       if (dernier?.auteur === "agent") (dernier.clauses ??= []).push(e);
       break;
     }
+    // L'agent propose une action : il attend, et la demande est finie.
+    case "interruption":
+      etat.attentes.push(e);
+      etat.statut = "attente";
+      for (const a of etat.appels) if (a.fin === undefined) a.fin = e.t;
+      break;
+    case "reponse": etat.messages.push({ auteur: "vous", decision: e.decision }); break;
     case "fiche.mise-a-jour": Object.assign(etat.fiche, e.fiche); break;
   }
 }

@@ -1,6 +1,7 @@
 // L'adaptateur : il lit le flux de l'agent et le traduit en événements de la console.
 // Il ne simule rien : sans donnée dans le flux, il n'envoie rien.
 import { AIMessage, AIMessageChunk, ToolMessage } from "@langchain/core/messages";
+import { isToolApprovalInterrupt } from "langchain";
 import { EVENEMENTS_ECRITS, type Evenement, type Fiche } from "./evenements.ts";
 
 /** Les modes demandés à stream(). Avec subgraphs: true, chaque élément du flux est [espace, mode, morceau]. */
@@ -97,15 +98,12 @@ export function creerAdaptateur(etapes: string[] = []) {
     });
   }
 
-  function traduireInterruption({ id, value }: { id: string; value: any }): Evenement[] {
-    if (interruptionsVues.has(id)) return []; // une interruption d'un sous-graphe remonte aussi dans son parent
-    interruptionsVues.add(id);
-    const action = value?.actionRequests?.[0]; // forme du middleware de validation humaine
-    if (action) {
-      const montant = Number(action.args?.montant);
-      return [{ type: "interruption", interruptionId: id, motif: action.description ?? action.name, action: action.name, arguments: action.args, ...(Number.isFinite(montant) && { montant }), decisionsPermises: value.reviewConfigs?.[0]?.allowedDecisions ?? ["approve", "reject"] }];
-    }
-    return [{ type: "interruption", interruptionId: id, motif: value?.motif ?? enTexte(value), action: value?.action, montant: value?.montant, decisionsPermises: value?.decisions ?? ["approve", "edit", "reject"] }];
+  /** Une action de l'agent attend l'accord d'une personne. */
+  function traduireInterruption(interruption: any): Evenement[] {
+    if (!isToolApprovalInterrupt(interruption) || interruptionsVues.has(interruption.id!)) return []; // celle d'un sous-graphe remonte aussi dans son parent
+    interruptionsVues.add(interruption.id!);
+    const { name, args, description } = interruption.value!;
+    return [{ type: "interruption", interruptionId: interruption.id!, action: name, arguments: args, description, choix: choixPermis(interruption.response_schema) }];
   }
 
   function traduireEtat(espace: string[], etat: Record<string, any>): Evenement[] {
@@ -125,6 +123,13 @@ export function creerAdaptateur(etapes: string[] = []) {
     dernierEnvoi.set(nom, texte);
     return true;
   }
+}
+
+/** Les arguments dont l'outil fixe la liste des valeurs : la console les propose dans un menu. */
+function choixPermis(schema: any): Record<string, string[]> {
+  const formes: any[] = schema?.oneOf ?? schema?.anyOf ?? [schema];
+  const champs = formes.map((f) => f?.properties?.edited_action?.properties?.args?.properties).find(Boolean) ?? {};
+  return Object.fromEntries(Object.entries<any>(champs).filter(([, c]) => Array.isArray(c.enum)).map(([nom, c]) => [nom, c.enum]));
 }
 
 function lireJson(valeur: unknown): unknown {

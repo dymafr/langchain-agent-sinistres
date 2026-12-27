@@ -49,6 +49,12 @@ export interface Champ {
 
 export type StatutTache = "pending" | "in_progress" | "completed";
 
+/** Ce que la personne répond à l'action proposée, dans la forme attendue par le middleware. */
+export type Decision =
+  | { type: "approve" }
+  | { type: "edit"; edited_action: { name: string; args: Record<string, unknown> } }
+  | { type: "reject"; message: string };
+
 export type Evenement =
   // L'exécution
   | { type: "execution.debut" }
@@ -78,8 +84,8 @@ export type Evenement =
   | { type: "plan"; taches: { texte: string; statut: StatutTache }[] }
   | { type: "fichiers"; noms: string[] }
   // La décision humaine
-  | { type: "interruption"; interruptionId: string; motif: string; action?: string; arguments?: Record<string, unknown>; montant?: number; decisionsPermises: string[] }
-  | { type: "reponse"; interruptionId: string; decision: "approve" | "edit" | "reject"; montant?: number; date: string }
+  | { type: "interruption"; interruptionId: string; action: string; arguments: Record<string, unknown>; description: string; choix: Record<string, string[]> }
+  | { type: "reponse"; interruptionId: string; decision: Decision }
   // La trace
   | { type: "trace"; url: string };
 

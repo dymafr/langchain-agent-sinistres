@@ -23,6 +23,7 @@ import { robustesse } from "./robustesse.ts";
 import {
   lireContrat, lireSuivi, mesDossiers, trouverDossier,
 } from "./outils.ts";
+import { validation } from "./validation.ts";
 
 export const agent = createAgent({
   model: modele,
@@ -39,7 +40,7 @@ export const agent = createAgent({
       situation(new Date(), runtime.context.nom)
         + await preferencesDe(runtime.store!, runtime.context.identifiant)),
     modeleSelonDossier, outilsSelonDroits, artisans, prudence,
-    historique,
+    validation, historique,
     ...confidentialite,
     ...robustesse,
     controleMontants, controleCitations,

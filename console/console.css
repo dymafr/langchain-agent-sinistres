@@ -31,7 +31,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .barre nav button:hover { background: #e9eef6; }
 .barre nav button[aria-current] { background: #dfe8f6; color: var(--accent); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: #b4bfcc; }
-.point.cours { background: var(--accent); } .point.termine { background: #57a86c; } .point.erreur { background: var(--rouge); }
+.point.cours { background: var(--accent); } .point.attente { background: var(--blanc); box-shadow: inset 0 0 0 2px var(--accent); } .point.termine { background: #57a86c; } .point.erreur { background: var(--rouge); }
 .connexion { margin-top: auto; }
 .connexion label { display: block; margin: 0 0 6px 2px; font-size: 13px; color: var(--second); }
 .connexion select { width: 100%; padding: 9px 10px; margin-bottom: 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--blanc); color: inherit; font: inherit; font-weight: 500; }
@@ -45,7 +45,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .faits small { display: block; color: var(--tiers); font-size: 12px; line-height: 16px; }
 .puce { display: inline-flex; align-items: center; gap: 6px; height: 24px; margin-bottom: 2px; padding: 0 10px 0 8px; border-radius: 12px; font-size: 13px; font-weight: 500; white-space: nowrap; background: #e9eef6; color: var(--second); }
 .puce::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.puce.cours { background: var(--accent-2); color: #0842a0; } .puce.termine { background: var(--vert-2); color: var(--vert); } .puce.erreur { background: var(--rouge-2); color: #93000a; }
+.puce.cours, .puce.attente { background: var(--accent-2); color: #0842a0; } .puce.termine { background: var(--vert-2); color: var(--vert); } .puce.erreur { background: var(--rouge-2); color: #93000a; }
 .bouton { height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 500; white-space: nowrap; background: var(--blanc); box-shadow: inset 0 0 0 1px var(--filet-2); }
 .bouton:hover { background: var(--fond-2); }
 .plein { background: var(--accent); color: #fff; box-shadow: none; }
@@ -88,6 +88,19 @@ article.vous p { font-size: 15px; line-height: 23px; color: var(--second); }
 #question { display: flex; gap: 8px; padding-top: 12px; }
 #question input { flex: 1; min-width: 0; height: 36px; padding: 0 14px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--filet-2); }
 #question input::placeholder { color: var(--tiers); }
+[hidden] { display: none !important; }
+#accord:not(:empty) { flex: none; padding-top: 12px; }
+.accord { padding: 14px 18px 16px; border: 1px solid var(--accent-2); border-radius: 10px; background: var(--accent-3); }
+.accord h3 { margin: 0 0 2px; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--encre); }
+.accord > p { color: var(--second); }
+.accord dl { display: flex; gap: 36px; margin: 10px 0 14px; }
+.accord dt { font-size: 13px; line-height: 18px; }
+.accord dd { text-align: left; font-size: 16px; line-height: 22px; }
+.accord .gestes { display: flex; gap: 8px; }
+.accord form { display: flex; align-items: flex-end; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--accent-2); }
+.accord label { display: grid; gap: 4px; font-size: 13px; line-height: 18px; color: var(--second); }
+.accord label:has(input) { flex: 1; }
+.accord select, .accord input { height: 36px; min-width: 200px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--blanc); box-shadow: inset 0 0 0 1px var(--filet-2); color: var(--encre); font: 400 14px/20px var(--corps); }
 .plan { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 10px; }
 #plan { flex: 1; min-height: 0; }
 #plan svg { display: block; width: 100%; height: 100%; }

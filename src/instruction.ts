@@ -20,6 +20,7 @@ import { constater } from "./pieces.ts";
 import { points } from "./points.ts";
 import { redaction, type EtapeRedaction } from "./redaction.ts";
 import { motifsDeRefus } from "./regles.ts";
+import { REPONSE } from "./reponse.ts";
 
 // L'état : ce que les étapes se passent.
 export const ETAT = new StateSchema({
@@ -40,7 +41,7 @@ export const ETAT = new StateSchema({
   defauts: z.array(z.string()).optional(),
   devis: DEVIS.optional(),
   indemnite: z.number().optional(), // en euros
-  accord: z.boolean().optional(), // la réponse d'une personne
+  reponse: REPONSE.optional(), // celle d'une personne
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -128,8 +129,9 @@ const conseiller: EtapeRedaction = async (
   return { avis, messages: [new AIMessage(avis)], essais: essais + 1 };
 };
 
-const chiffrer: Etape = async ({ dossier }, execution) => {
-  const devis = await lireDevis(dossier);
+const chiffrer: Etape = async ({ dossier, ...etat }, execution) => {
+  // Le devis de l'état d'abord : une personne a pu le corriger.
+  const devis = etat.devis ?? await lireDevis(dossier);
   if (!devis) return {}; // rien à chiffrer
   const contrat = await lireContrat.invoke({ dossier }, execution);
   return { devis, indemnite: calculer(devis, contrat) };
@@ -138,11 +140,14 @@ const chiffrer: Etape = async ({ dossier }, execution) => {
 /** Ce que la personne doit savoir pour répondre. */
 export type Question = { dossier: string; montant: number; seuil: number };
 
-const accorder: Etape = ({ dossier, indemnite }) => {
-  const question = { dossier, montant: indemnite!, seuil: SEUIL };
-  // Le graphe s'arrête ici. La réponse revient comme un résultat.
-  const accord = interrupt<Question, boolean>(question);
-  return { accord };
+const accorder: Etape = ({ dossier, devis, indemnite }) => {
+  const question: Question = { dossier, montant: indemnite!, seuil: SEUIL };
+  // Le graphe s'arrête ici. Une réponse mal formée est refusée.
+  const reponse = interrupt(question, { responseSchema: REPONSE });
+  if (reponse.decision !== "modifier") return { reponse };
+  // Le devis change : notre code recalcule, puis redemande.
+  const corrige = { ...devis!, vetuste: reponse.vetuste };
+  return new Command({ update: { devis: corrige }, goto: "chiffrer" });
 };
 
 export const instruction = new StateGraph(ETAT, CONTEXTE)
@@ -162,7 +167,7 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addNode("chiffrer", chiffrer, {
     retryPolicy: { retryOn: (e) => e instanceof PanneBase },
   })
-  .addNode("accorder", accorder)
+  .addNode("accorder", accorder, { ends: ["chiffrer", END] })
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
     ["alerter", "consulter", "chercher"])
@@ -174,5 +179,4 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   .addEdge("refuser", END)
   .addEdge("rediger", "chiffrer")
   .addConditionalEdges("chiffrer", selonMontant, ["accorder", END])
-  .addEdge("accorder", END)
   .compile({ checkpointer: points }); // un point par tour

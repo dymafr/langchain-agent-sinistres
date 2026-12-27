@@ -70,13 +70,6 @@ async function chargerConversations(): Promise<((gestionnaire: string, conversat
 /** Ce que votre agent reçoit : la déclaration de l'assuré, puis vos messages. */
 const presenter = (d: Dossier) => `Dossier ${d.id}, ${d.titre.toLowerCase()}.\nDéclaré par : ${d.assure}, ${d.lieu}.\nDate du sinistre : ${d.date}.\n\nDéclaration : « ${d.declaration} »`;
 
-/** La réponse du gestionnaire, dans la forme attendue par ce qui a arrêté l'agent. */
-function construireReprise({ decision, montant, interruption }: any) {
-  if (!interruption.arguments) return { decision, montant };
-  if (decision === "edit") return { decisions: [{ type: "edit", editedAction: { name: interruption.action, args: { ...interruption.arguments, montant } } }] };
-  return { decisions: [decision === "reject" ? { type: "reject", message: "Refusé par le gestionnaire." } : { type: "approve" }] };
-}
-
 /** Lit le flux de l'agent, et envoie chaque événement à la console, avec son heure en millisecondes depuis le départ. */
 async function executer(entree: unknown, conversation: string, context: unknown, trace: Record<string, any>, ecrire: (e: Evenement & { t: number }) => void, signal: AbortSignal) {
   const depart = performance.now();
@@ -125,16 +118,14 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
     let entree: unknown;
     if (pathname === "/api/lancer") entree = { messages: [{ role: "user", content: presenter(dossier) }] };
     else if (pathname === "/api/message" && corps.texte) entree = { messages: [{ role: "user", content: String(corps.texte) }] };
-    else if (pathname === "/api/reponse" && corps.interruption) entree = new Command({ resume: construireReprise(corps) });
+    else if (pathname === "/api/reponse" && corps.interruptionId && corps.decision) entree = new Command({ resume: { [corps.interruptionId]: corps.decision } }); // la réponse va à cette question, et pas à une autre
     else return envoyerJson(reponse, 400, { erreur: "Demande incomplète." });
 
     const arret = new AbortController();
     reponse.on("close", () => arret.abort());
     reponse.writeHead(200, { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-cache", "x-conversation": conversation });
     if (pathname === "/api/reponse") {
-      const date = new Date().toLocaleString("fr-FR", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
-      reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruption.interruptionId, decision: corps.decision, montant: corps.montant, date })}
-`);
+      reponse.write(`${JSON.stringify({ t: 0, type: "reponse", interruptionId: corps.interruptionId, decision: corps.decision })}\n`);
     }
     const fil = gestionnaire && ouvrirFil ? await ouvrirFil(gestionnaire.identifiant, conversation) : conversation;
     await executer(entree, fil, contexte, contexte && reglagesDeTrace ? reglagesDeTrace(dossier.id, contexte) : {}, (e) => void reponse.write(`${JSON.stringify(e)}\n`), arret.signal);

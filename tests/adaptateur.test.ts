@@ -1,10 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { AIMessage, createAgent, createMiddleware, fakeModel, tool, toolRetryMiddleware } from "langchain";
-import { interrupt, MemorySaver, Command } from "@langchain/langgraph";
+import { MemorySaver, Command } from "@langchain/langgraph";
 import * as z from "zod";
 import { creerAdaptateur, creerSuivi, MODES, type CalculerCout } from "../src/fourni/adaptateur.ts";
 import type { Evenement } from "../src/fourni/evenements.ts";
+import { validation } from "../src/validation.ts";
 
 async function jouer(agent: any, entree: unknown = { messages: [{ role: "user", content: "Bonjour" }] }, calculerCout?: CalculerCout): Promise<Evenement[]> {
   const traduire = creerAdaptateur(), recus: Evenement[] = [];
@@ -94,18 +95,24 @@ test("une réponse structurée remplit la fiche", async () => {
   assert.deepEqual(recus.filter((e) => e.type === "fiche.mise-a-jour"), [{ type: "fiche.mise-a-jour", fiche }]);
 });
 
-test("une interruption attend, puis la reprise continue le même dossier", async () => {
-  const verser = tool(async ({ montant }) => {
-    const reponse = interrupt({ nature: "accord", noeud: "accord", motif: `Verser ${montant} € ?`, montant });
-    return `décision : ${reponse.decision}`;
-  }, { name: "verser_indemnite", description: "Verse une indemnité", schema: z.object({ montant: z.number() }) });
-  const model = fakeModel().respondWithTools([{ name: "verser_indemnite", args: { montant: 1760 }, id: "v1" }]).respond(new AIMessage("C'est noté."));
-  const agent = createAgent({ model, tools: [verser], checkpointer: new MemorySaver() });
-  const interruptions = (await jouer(agent)).filter((e) => e.type === "interruption");
-  assert.equal(interruptions.length, 1);
-  assert.equal(interruptions[0]!.montant, 1760);
-  const suite = await jouer(agent, new Command({ resume: { decision: "approve" } }));
-  assert.equal(suite.find((e) => e.type === "outil.fin")?.resultat, "décision : approve");
+test("une action attend l'accord d'une personne : la question arrive avec ses choix, la réponse continue le même fil", async () => {
+  const faites: unknown[] = [];
+  const demander = tool(({ piece }) => { faites.push(piece); return `Demandée : ${piece}.`; }, { name: "demander_piece", description: "Demande une pièce", schema: z.object({ piece: z.enum(["Devis", "Photos"]) }) });
+  const nouvelAgent = () => createAgent({
+    model: fakeModel().respondWithTools([{ name: "demander_piece", args: { piece: "Devis" }, id: "d1" }]).respond(new AIMessage("C'est noté.")),
+    tools: [demander], middleware: [validation], checkpointer: new MemorySaver(),
+  });
+  const reponses = [{ type: "approve" }, { type: "edit", edited_action: { name: "demander_piece", args: { piece: "Photos" } } }, { type: "reject", message: "Nous l'avons déjà." }];
+  for (const reponse of reponses) {
+    const agent = nouvelAgent();
+    const [question, ...autres] = (await jouer(agent)).filter((e) => e.type === "interruption");
+    assert.equal(autres.length, 0);
+    assert.deepEqual([question!.action, question!.arguments, question!.choix], ["demander_piece", { piece: "Devis" }, { piece: ["Devis", "Photos"] }]);
+    const suite = await jouer(agent, new Command({ resume: { [question!.interruptionId]: reponse } }));
+    assert.equal(suite.filter((e) => e.type === "interruption").length, 0);
+    assert.equal(suite.filter((e) => e.type === "message.morceau").map((e) => e.texte).join(""), "C'est noté.");
+  }
+  assert.deepEqual(faites, ["Devis", "Photos"]); // un refus n'exécute rien
 });
 
 test("un middleware peut écrire une règle appliquée", async () => {

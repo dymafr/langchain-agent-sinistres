@@ -26,27 +26,60 @@ test("seul un montant au-dessus du seuil demande un accord", () => {
   assert.equal(selonMontant({}), END); // pas de devis, pas de montant
 });
 
-test("le dossier attend, puis garde la réponse, même un non", async () => {
+/** Un dossier arrêté sur sa question, tel que l'étape rediger le laisse. */
+async function arreter() {
   await points.setup();
-  const fil = `essai/${randomUUID()}`;
-  const configurable = { thread_id: fil };
-  // Le dossier, tel que l'étape rediger le laisse.
+  const configurable = { thread_id: `essai/${randomUUID()}` };
   await instruction.updateState({ configurable }, {
     dossier: "ORM-2041", avis: "Garanti.",
   }, "rediger");
   const context = await contexteDe("c.dumont");
-  const arrete = await instruction.invoke(null, { configurable, context });
-  const attente = await instruction.getState({ configurable });
+  await instruction.invoke(null, { configurable, context });
+  return configurable.thread_id;
+}
 
-  const fini = await repondre(fil, false);
-  const encore = await repondre(fil, true); // il n'attend plus rien
+test("le dossier attend, puis garde la réponse, même un refus", async () => {
+  const fil = await arreter();
+  const attente = await instruction.getState({
+    configurable: { thread_id: fil },
+  });
+  const refus = { decision: "refuser", motif: "Le devis est illisible." };
+
+  const fini = await repondre(fil, refus);
+  const encore = await repondre(fil, { decision: "approuver" });
   await points.deleteThread(fil);
 
-  assert.equal(arrete.accord, undefined);
+  assert.equal(attente.values.reponse, undefined);
   assert.deepEqual(attente.next, ["accorder"]);
   assert.deepEqual(attente.tasks[0]!.interrupts[0]!.value, {
     dossier: "ORM-2041", montant: 1506, seuil: 1000,
   });
-  assert.equal(fini!.accord, false);
-  assert.equal(encore, null);
+  assert.deepEqual(fini!.values.reponse, refus);
+  assert.equal(encore, null); // il n'attendait plus rien
+});
+
+test("une vétusté corrigée : le code recalcule, et redemande", async () => {
+  const fil = await arreter();
+  const corrige = await repondre(fil, { decision: "modifier", vetuste: 16 });
+  const fini = await repondre(fil, { decision: "approuver" });
+  await points.deleteThread(fil);
+
+  assert.equal(corrige!.values.indemnite, 1395.6);
+  assert.deepEqual(corrige!.next, ["accorder"]);
+  assert.deepEqual(fini!.values.reponse, { decision: "approuver" });
+  assert.deepEqual(fini!.next, []);
+});
+
+test("une réponse mal formée ne change rien : le dossier attend", async () => {
+  const fil = await arreter();
+  const trop = repondre(fil, { decision: "modifier", vetuste: 160 });
+  await assert.rejects(trop, /de 0 à 100/);
+  await assert.rejects(repondre(fil, { decision: "oui" }), /approuver/);
+  const etat = await instruction.getState({
+    configurable: { thread_id: fil },
+  });
+  await points.deleteThread(fil);
+
+  assert.deepEqual(etat.next, ["accorder"]);
+  assert.equal(etat.values.indemnite, 1506);
 });

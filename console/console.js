@@ -1,6 +1,7 @@
 // La console : elle parle à la passerelle, met l'état à jour et redessine ce qui a changé.
 import { commencer, nouvelEtat, recevoir, totaux } from "./etat.js";
 import { dessinerPlan } from "./plan.js";
+import { accord, resumer } from "./accord.js";
 import { chrono, dollars, duree, net, nombre } from "./format.js";
 
 const TRACES = {
@@ -9,7 +10,7 @@ const TRACES = {
   modele: '<path d="M12 4v16M4 12h16M6.800 6.800l10.400 10.400M17.200 6.800 6.800 17.200"/>', outil: '<path d="M14.500 6.500a4 4 0 0 0-5 5L4 17v3h3l5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/>',
 };
 const icone = (nom) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${TRACES[nom]}</svg>`;
-const STATUTS = { pret: "Prêt", cours: "En cours", termine: "Terminé", erreur: "Erreur" };
+const STATUTS = { pret: "Prêt", cours: "En cours", attente: "En attente", termine: "Terminé", erreur: "Erreur" };
 const $ = (id) => document.getElementById(id);
 
 let serveur = null, choisi = null, connecte = null, horloge = 0, partiA = 0;
@@ -41,13 +42,15 @@ function dessiner() {
   poser("declaration", net(d.declaration));
   poser("configuration", configuration(serveur.agent, d));
   poser("messages", fil(e));
+  poser("accord", accord(e.attentes[0]));
   poser("plan", dessinerPlan(serveur.plans[d.id], e.fiche));
   poser("mesures", mesures(e));
   poser("appels", appels(e));
   poser("journal", journal(e));
   $("journal").scrollTop = $("journal").scrollHeight;
-  if (e.statut === "cours") $("messages").scrollTop = $("messages").scrollHeight;
+  if (e.statut === "cours" || e.statut === "attente") $("messages").scrollTop = $("messages").scrollHeight;
   $("lancer").disabled = $("poser").disabled = occupe() || !serveur.agent;
+  $("question").hidden = e.attentes.length > 0; // on répond d'abord à la question posée
 }
 
 /** Un retour simple coupe une ligne de code : il disparaît à l'écran, sauf après un titre et avant un élément de liste. */
@@ -67,7 +70,7 @@ function fil(e) {
   const attend = e.statut === "cours" && e.messages.at(-1).auteur === "vous";
   return e.messages.map((m, i) => message(m, echange, e.statut === "cours" && i === e.messages.length - 1)).join("") + (attend ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : "");
 }
-const message = (m, echange, enCours) => `<article class="${m.auteur}${m.regle ? " ecarte" : ""}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p>${m.regle ? `<p class="regle">${icone("alerte")}<span>${net(m.regle)}</span></p>` : ""}${(m.clauses ?? []).map((c) => `<blockquote class="clause"><strong>Article ${net(c.article)}</strong> ${net(c.titre)}<p>${net(c.extrait)}</p></blockquote>`).join("")}</article>`;
+const message = (m, echange, enCours) => `<article class="${m.auteur}${m.regle ? " ecarte" : ""}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.decision ? resumer(m.decision) : m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p>${m.regle ? `<p class="regle">${icone("alerte")}<span>${net(m.regle)}</span></p>` : ""}${(m.clauses ?? []).map((c) => `<blockquote class="clause"><strong>Article ${net(c.article)}</strong> ${net(c.titre)}<p>${net(c.extrait)}</p></blockquote>`).join("")}</article>`;
 
 function mesures(e) {
   const t = totaux(e), cases = [["Durée", e.journal.length ? duree(e.statut === "cours" ? horloge : e.duree) : "–"], ["Premier mot", t.premierMot === undefined ? "–" : duree(t.premierMot)], ["Jetons en entrée", t.connus ? nombre(t.entree) : "–"], ["Jetons en sortie", t.connus ? nombre(t.sortie) : "–"]];
@@ -110,7 +113,7 @@ const ligne = (t, type, reste, courte) => `<p class="${courte ? "courte" : ""}">
 
 /* ---------- Dialogue avec la passerelle : un événement JSON par ligne ---------- */
 async function demander(chemin, corps = {}) {
-  const e = etat(), dossierId = choisi;
+  const e = etat(), dossierId = choisi, posees = e.attentes;
   commencer(e, corps.texte);
   partiA = performance.now();
   const battement = setInterval(() => { horloge = performance.now() - partiA; dessiner(); }, 100);
@@ -131,6 +134,7 @@ async function demander(chemin, corps = {}) {
     if (e.statut === "cours") throw new TypeError("flux coupé");
   } catch (erreur) {
     recevoir(e, { t: Math.round(performance.now() - partiA), type: "execution.fin", statut: "erreur", erreur: erreur instanceof TypeError ? "La passerelle ne répond plus : regardez le terminal où tourne npm run console." : erreur.message });
+    e.attentes = posees; // la réponse n'est pas passée : la question reste
   } finally {
     clearInterval(battement);
     dessiner();
@@ -159,6 +163,20 @@ $("question").addEventListener("submit", (c) => {
   if (!texte || $("poser").disabled) return;
   $("texte").value = "";
   demander("message", { texte });
+});
+
+$("accord").addEventListener("click", (c) => {
+  const geste = c.target.closest("[data-geste]")?.dataset.geste, [question] = etat().attentes;
+  if (!geste || occupe()) return;
+  if (geste === "approve") return demander("reponse", { interruptionId: question.interruptionId, decision: { type: "approve" } });
+  for (const f of $("accord").querySelectorAll("form")) f.hidden = f.dataset.forme !== geste;
+  $("accord").querySelector(`[data-forme="${geste}"] :is(select, input)`)?.focus();
+});
+$("accord").addEventListener("submit", (c) => {
+  c.preventDefault();
+  const { action, arguments: prevus, interruptionId } = etat().attentes[0], saisie = Object.fromEntries(new FormData(c.target));
+  const decision = c.target.dataset.forme === "edit" ? { type: "edit", edited_action: { name: action, args: { ...prevus, ...saisie } } } : { type: "reject", message: `Refusé par le gestionnaire : ${saisie.motif}` };
+  demander("reponse", { interruptionId, decision });
 });
 
 async function charger() {
