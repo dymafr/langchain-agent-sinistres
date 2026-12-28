@@ -47,6 +47,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run incidents [n]` | Pose de nouveau les questions qui ont déjà échoué, n fois chacune |
 | `npm run proposer` | Propose une correction des consignes, d'après les avis négatifs, dans un nouveau fichier |
 | `npm run essayer <version> [n]` | Compare une version proposée à celle en service, n fois par cas |
+| `npm run plafonds` | Montre la dépense du mois, par gestionnaire |
+| `npm run bord` | Montre deux appels en même temps, au bord du plafond |
 | `npm run surveiller [jour]` | Signale les dossiers que plus rien ne fait avancer |
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |

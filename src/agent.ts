@@ -20,6 +20,7 @@ import { controleMontants } from "./montants.ts";
 import {
   armoire, preferencesDe, retenirPreference,
 } from "./preferences.ts";
+import { plafondMensuel } from "./plafond.ts";
 import { prudence } from "./prudence.ts";
 import { robustesse } from "./robustesse.ts";
 import {
@@ -51,6 +52,7 @@ export const agentAvec = (
     ...robustesse,
     controleMontants, controleCitations,
     budget({ maximum: 20_000 }), // jetons par demande
+    plafondMensuel(), // dollars par gestionnaire et par mois
   ],
 }).withConfig({
   recursionLimit: 200, // 25 étapes par défaut
