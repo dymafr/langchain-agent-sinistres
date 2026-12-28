@@ -9,7 +9,7 @@ import { reserver } from "./verrou.ts";
 
 class Refus extends Error {}
 
-/** Donne la réponse au graphe, signée. Rend null s'il n'attend rien. */
+/** Donne la réponse au graphe, qui la signe. Rend null s'il n'attend rien. */
 export async function repondre(fil: string, reponse: object, auteur: string) {
   const configurable = { thread_id: fil };
   const { values, tasks } = await instruction.getState({ configurable });
@@ -19,8 +19,7 @@ export async function repondre(fil: string, reponse: object, auteur: string) {
   if (!context.dossiers.includes(values.dossier)) {
     throw new Refus(`${context.nom} ne suit pas le dossier ${values.dossier}.`);
   }
-  const signee = { ...reponse, auteur, le: new Date().toISOString() };
-  await instruction.invoke(new Command({ resume: signee }), {
+  await instruction.invoke(new Command({ resume: reponse }), {
     configurable, // le fil qui attend, et pas un autre
     context,
     durability: "sync",

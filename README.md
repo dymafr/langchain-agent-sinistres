@@ -37,6 +37,13 @@ docker compose down -v        # la supprimer, avec ses données
 | Commande | Effet |
 | --- | --- |
 | `npm run console` | Ouvre la console sur http://localhost:3000 et relance l'agent à chaque modification du code |
+| `npm run serveur` | Lance Agent Server en développement, sur le port 2024 ; ajoutez `AGENT_SERVER_URL` dans `.env` pour que la console s'en serve |
+| `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
+| `npm run avancement` | Dit où en sont ces dossiers |
+| `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
+| `npm run controler <gestionnaire>` | Vérifie qu'un serveur en ligne accepte une session, refuse le reste, et joint ses bases |
+| `npm run dockerfile` | Écrit le Dockerfile du serveur, d'après `langgraph.json` |
+| `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
 | `npm run conversation` | Pose deux questions, la seconde avec tout l'échange |
@@ -65,6 +72,12 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/adaptateur.ts` | La traduction du flux de LangChain en événements |
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
 | `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
+| `src/serveur.ts` | Ce que l'application demande à Agent Server |
+| `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
+| `src/environnement.ts` | Les réglages exigés en production |
+| `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
+| `langgraph.json` | Les graphes que le serveur charge |
+| `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |
 | `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
 | `donnees/` | Les dossiers de sinistre, les plans des logements, la base des contrats et les conditions générales |

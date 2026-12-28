@@ -31,7 +31,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .barre nav button:hover { background: #e9eef6; }
 .barre nav button[aria-current] { background: #dfe8f6; color: var(--accent); }
 .point { width: 8px; height: 8px; border-radius: 50%; background: #b4bfcc; }
-.point.cours { background: var(--accent); } .point.attente { background: var(--blanc); box-shadow: inset 0 0 0 2px var(--accent); } .point.termine { background: #57a86c; } .point.erreur { background: var(--rouge); }
+.point:is(.cours, .reprise) { background: var(--accent); } .point.attente { background: var(--blanc); box-shadow: inset 0 0 0 2px var(--accent); } .point.termine { background: #57a86c; } .point.erreur { background: var(--rouge); }
 .connexion { margin-top: auto; }
 .connexion label { display: block; margin: 0 0 6px 2px; font-size: 13px; color: var(--second); }
 .connexion select { width: 100%; padding: 9px 10px; margin-bottom: 12px; border: 1px solid var(--filet); border-radius: 8px; background: var(--blanc); color: inherit; font: inherit; font-weight: 500; }
@@ -45,7 +45,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .faits small { display: block; color: var(--tiers); font-size: 12px; line-height: 16px; }
 .puce { display: inline-flex; align-items: center; gap: 6px; height: 24px; margin-bottom: 2px; padding: 0 10px 0 8px; border-radius: 12px; font-size: 13px; font-weight: 500; white-space: nowrap; background: #e9eef6; color: var(--second); }
 .puce::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.puce.cours, .puce.attente { background: var(--accent-2); color: #0842a0; } .puce.termine { background: var(--vert-2); color: var(--vert); } .puce.erreur { background: var(--rouge-2); color: #93000a; }
+.puce:is(.cours, .reprise, .attente) { background: var(--accent-2); color: #0842a0; } .puce.termine { background: var(--vert-2); color: var(--vert); } .puce.erreur { background: var(--rouge-2); color: #93000a; }
 .bouton { height: 36px; padding: 0 16px; border-radius: 8px; font-weight: 500; white-space: nowrap; background: var(--blanc); box-shadow: inset 0 0 0 1px var(--filet-2); }
 .bouton:hover { background: var(--fond-2); }
 .plein { background: var(--accent); color: #fff; box-shadow: none; }

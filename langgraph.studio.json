@@ -1,0 +1,10 @@
+{
+  "graphs": {
+    "agent": "./src/agent.ts:agent",
+    "instruction": "./src/instruction.ts:instruction",
+    "expert": "./src/expert.ts:expert",
+    "guichet": "./src/guichet.ts:guichet",
+    "sante": "./src/sante.ts:sante"
+  },
+  "env": ".env"
+}
