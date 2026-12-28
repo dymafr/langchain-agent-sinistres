@@ -1,15 +1,21 @@
 // npm run evaluer : les cas d'évaluation, notés critère par critère.
+// npm run evaluer v2 : les mêmes cas, avec une autre version des consignes.
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { InMemoryStore } from "@langchain/langgraph";
 import { Client } from "langsmith";
 import { evaluate } from "langsmith/evaluation";
-import { agent } from "./agent.ts";
+import { agentAvec } from "./agent.ts";
 import { reseau } from "./artisans.ts";
 import { action, chemin, outilsAppeles } from "./chemin.ts";
+import { VERSION } from "./consignes.ts";
 import { contexteDe } from "./contexte.ts";
 import { juste } from "./juge.ts";
+import { modele } from "./modele.ts";
 import { CRITERES, type Attendu } from "./notes.ts";
+
+const version = process.argv[2] ?? VERSION;
+const agent = agentAvec(modele, version);
 
 type Entree = { question: string; gestionnaire: string };
 
@@ -49,7 +55,8 @@ const { results } = await evaluate(repondre, {
   client,
   data: NOM,
   evaluators: [...CRITERES, juste, chemin, action],
-  experimentPrefix: "agent-sinistres",
+  experimentPrefix: `consignes-${version}`,
+  metadata: { consignes: version },
   maxConcurrency: 4, // quatre questions à la fois
 });
 await reseau.close(); // sinon, le programme ne rend pas la main

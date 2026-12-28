@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { agent } from "./agent.ts";
 import { outilsArtisans, reseau } from "./artisans.ts";
 import { enLigne, mesurer } from "./compteur.ts";
-import { CONSIGNES } from "./consignes.ts";
+import { VERSION, lireConsignes } from "./consignes.ts";
 import { contexteDe } from "./contexte.ts";
 import { modele } from "./modele.ts";
 import { contrats } from "./specialistes.ts";
@@ -23,8 +23,8 @@ async function peser(consignes: string, tools: typeof outils) {
   return usage_metadata!.input_tokens;
 }
 const seule = await peser("Réponds.", []);
-const avecConsignes = await peser(CONSIGNES, []);
-const complete = await peser(CONSIGNES, outils);
+const avecConsignes = await peser(lireConsignes(VERSION), []);
+const complete = await peser(lireConsignes(VERSION), outils);
 console.log("Question      ", seule, "jetons");
 console.log("Consignes     ", avecConsignes - seule, "jetons");
 console.log(`${outils.length} outils     `, complete - avecConsignes, "jetons");
