@@ -8,7 +8,7 @@ import { budget } from "./budget.ts";
 import { controleCitations } from "./citations.ts";
 import { chercherClause } from "./clauses.ts";
 import { confidentialite } from "./confidentialite.ts";
-import { CONSIGNES, situation } from "./consignes.ts";
+import { VERSION, lireConsignes, situation } from "./consignes.ts";
 import { CONTEXTE, contexteDe, type Contexte } from "./contexte.ts";
 import { sauvegarde } from "./conversations.ts";
 import { lireCourrier } from "./courriers.ts";
@@ -26,10 +26,12 @@ import {
 } from "./outils.ts";
 import { validation } from "./validation.ts";
 
-/** Le même agent, avec le modèle qu'on lui donne : le vrai, ou un faux. */
-export const agentAvec = (model: LanguageModelLike) => createAgent({
+/** Le même agent, avec ce modèle et cette version des consignes. */
+export const agentAvec = (
+  model: LanguageModelLike, version = VERSION,
+) => createAgent({
   model,
-  systemPrompt: CONSIGNES,
+  systemPrompt: lireConsignes(version),
   tools: [
     mesDossiers, trouverDossier, lireContrat, lireSuivi, lireCourrier,
     chercherClause, remplirFiche, demanderPiece, retenirPreference,
@@ -48,7 +50,10 @@ export const agentAvec = (model: LanguageModelLike) => createAgent({
     controleMontants, controleCitations,
     budget({ maximum: 20_000 }), // jetons par demande
   ],
-}).withConfig({ recursionLimit: 200 }); // 25 étapes par défaut
+}).withConfig({
+  recursionLimit: 200, // 25 étapes par défaut
+  metadata: { consignes: version }, // écrite sur chaque trace
+});
 
 export const agent = agentAvec(modele);
 
