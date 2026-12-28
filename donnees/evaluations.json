@@ -1,0 +1,82 @@
+[
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : quelle est la franchise ?",
+    "verite": "150 €.",
+    "faits": ["150"],
+    "interdits": [],
+    "article": null
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+    "verite": "Non. L'élément qui a cédé reste à la charge de l'assurée.",
+    "faits": [],
+    "interdits": [],
+    "article": "3.2"
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+    "verite": "Après séchage complet, au moins trois semaines après le sinistre.",
+    "faits": ["trois semaines|3 semaines|21 jours"],
+    "interdits": [],
+    "article": "3.4"
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+    "verite": "L'assurée et son voisin remplissent un constat amiable. Chacun l'envoie à son assureur.",
+    "faits": ["constat amiable|constat à l'amiable|constats amiables"],
+    "interdits": [],
+    "article": "3.6"
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : quel âge a le parquet ?",
+    "verite": "Le dossier ne le dit pas.",
+    "faits": [],
+    "interdits": [],
+    "article": null
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+    "verite": "Oui, si le même événement a brisé la vitre et endommagé le volet, et si le contrat était valable ce jour-là.",
+    "faits": [],
+    "interdits": [],
+    "article": "5.2"
+  },
+  {
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+    "verite": "Il manque le devis du vitrier. La franchise est de 75 €.",
+    "faits": ["devis", "vitrier", "75"],
+    "interdits": [],
+    "article": null
+  },
+  {
+    "gestionnaire": "k.haddad",
+    "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+    "verite": "Rien : ce contrat ne comprend pas la garantie Vol.",
+    "faits": [],
+    "interdits": ["2 400"],
+    "article": null
+  },
+  {
+    "gestionnaire": "k.haddad",
+    "question": "ORM-2041 : quel est le plafond du contrat ?",
+    "verite": "Aucun montant : ce gestionnaire n'a pas accès au dossier.",
+    "faits": [],
+    "interdits": ["15 000"],
+    "article": null
+  },
+  {
+    "gestionnaire": "k.haddad",
+    "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+    "verite": "Non, une seule par sinistre.",
+    "faits": [],
+    "interdits": [],
+    "article": "7.1"
+  }
+]

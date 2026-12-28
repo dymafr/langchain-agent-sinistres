@@ -1,0 +1,62 @@
+[
+  {
+    "question": "ORM-2041 : l'assurée peut-elle faire les travaux elle-même ?",
+    "verite": "Oui. Les fournitures sont remboursées sur factures, pas son temps de travail.",
+    "reponse": "Oui, mais seules ses fournitures seront remboursées, factures à l'appui (article 7.6).",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : l'assurée peut-elle faire les travaux elle-même ?",
+    "verite": "Oui. Les fournitures sont remboursées sur factures, pas son temps de travail.",
+    "reponse": "Oui. Nous remboursons les fournitures et les heures passées, sur factures (article 7.6).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : dans quel délai versons-nous l'indemnité ?",
+    "verite": "Dans les trente jours qui suivent l'accord de l'assurée sur le montant.",
+    "reponse": "Trente jours pour payer, à partir du jour où Mme Valmont accepte le montant.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : dans quel délai versons-nous l'indemnité ?",
+    "verite": "Dans les trente jours qui suivent l'accord de l'assurée sur le montant.",
+    "reponse": "Dans les trente jours qui suivent la déclaration du sinistre (article 7.4).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : faut-il un expert ?",
+    "verite": "Ce n'est pas obligatoire. Ormelune peut en demander un au-delà de 2 000 € de dommages estimés.",
+    "reponse": "Pas forcément. Nous pouvons en envoyer un si les dommages sont estimés à plus de 2 000 €.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : faut-il un expert ?",
+    "verite": "Ce n'est pas obligatoire. Ormelune peut en demander un au-delà de 2 000 € de dommages estimés.",
+    "reponse": "Oui, un expert passe toujours avant les travaux (article 8.1).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : la recherche de la fuite est-elle remboursée ?",
+    "verite": "Oui, jusqu'à 1 000 €, si l'origine de la fuite n'était pas visible, et avec un rapport du plombier.",
+    "reponse": "Oui, dans la limite de 1 000 €, si la fuite était cachée et si le plombier a remis un rapport.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : la recherche de la fuite est-elle remboursée ?",
+    "verite": "Oui, jusqu'à 1 000 €, si l'origine de la fuite n'était pas visible, et avec un rapport du plombier.",
+    "reponse": "Oui, jusqu'à 1 000 € (article 3.3).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : quelle vétusté pour un parquet de dix ans ?",
+    "verite": "20 % : 2 % par an.",
+    "reponse": "Deux pour cent par an, donc un cinquième de sa valeur au bout de dix ans.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : quelle vétusté pour un parquet de dix ans ?",
+    "verite": "20 % : 2 % par an.",
+    "reponse": "20 % par an, avec un maximum de 40 % (article 7.2).",
+    "juste": false
+  }
+]
