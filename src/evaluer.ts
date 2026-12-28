@@ -6,6 +6,7 @@ import { Client } from "langsmith";
 import { evaluate } from "langsmith/evaluation";
 import { agent } from "./agent.ts";
 import { reseau } from "./artisans.ts";
+import { action, chemin, outilsAppeles } from "./chemin.ts";
 import { contexteDe } from "./contexte.ts";
 import { juste } from "./juge.ts";
 import { CRITERES, type Attendu } from "./notes.ts";
@@ -38,13 +39,16 @@ async function repondre({ question, gestionnaire }: Entree) {
       store: new InMemoryStore(), // aucune préférence retenue
     },
   );
-  return { reponse: messages.at(-1)!.text };
+  return {
+    reponse: messages.at(-1)!.text,
+    outils: outilsAppeles(messages),
+  };
 }
 
 const { results } = await evaluate(repondre, {
   client,
   data: NOM,
-  evaluators: [...CRITERES, juste],
+  evaluators: [...CRITERES, juste, chemin, action],
   experimentPrefix: "agent-sinistres",
   maxConcurrency: 4, // quatre questions à la fois
 });
