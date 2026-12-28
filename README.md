@@ -102,6 +102,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |
+| `cadrage/` | Une fiche à remplir avant de commencer un autre agent, et un exemple |
 | `src/outils.ts`, `src/base.ts` | Les outils de l'agent, et l'accès à la base des contrats |
 | `donnees/` | Les dossiers de sinistre, les plans des logements, la base des contrats et les conditions générales |
 | `tests/` | Les tests du code fourni |
