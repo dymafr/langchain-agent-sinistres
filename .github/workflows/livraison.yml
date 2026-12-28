@@ -1,0 +1,41 @@
+# Chaque changement proposé pour main est contrôlé sur une machine neuve.
+name: Livraison
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read # lire le code, et rien d'autre
+
+jobs:
+  controles:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # toutes les branches, pour comparer avec main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - run: npm ci
+      - run: npm run types
+
+      - name: Tester, avec une vraie base
+        run: |
+          docker compose up -d --wait
+          npm run points
+          npm test
+
+      - name: Comparer les consignes à celles en service
+        run: npm run qualite origin/main
+
+      - name: Démarrer le serveur, et le contrôler
+        run: |
+          echo "SESSION_SECRET=$(openssl rand -hex 32)" >> .env
+          echo "ANTHROPIC_API_KEY=aucune" >> .env
+          npm run serveur < /dev/null > serveur.log 2>&1 &
+          timeout 90 sh -c 'until curl -s -o /dev/null localhost:2024/ok; do sleep 1; done' ||
+            { cat serveur.log; exit 1; }
+          npm run controler c.dumont

@@ -25,6 +25,7 @@
     "references": "node --env-file-if-exists=.env src/references.ts",
     "evaluer": "node --env-file-if-exists=.env src/evaluer.ts",
     "regressions": "node src/regressions.ts",
+    "qualite": "node src/qualite.ts",
     "juge": "node --env-file-if-exists=.env src/juge.ts",
     "moments": "node --env-file-if-exists=.env src/moments.ts",
     "pannes": "node --env-file-if-exists=.env src/pannes.ts",
