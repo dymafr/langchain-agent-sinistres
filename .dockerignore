@@ -1,0 +1,6 @@
+.env*
+.git
+.langgraph_api
+node_modules
+journaux
+tests

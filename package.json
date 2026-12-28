@@ -53,6 +53,8 @@
     "deposer": "node --env-file-if-exists=.env src/deposer.ts",
     "avancement": "node --env-file-if-exists=.env src/avancement.ts",
     "decider": "node --env-file-if-exists=.env src/decider.ts",
+    "controler": "node --env-file-if-exists=.env src/controler.ts",
+    "dockerfile": "langgraphjs dockerfile Dockerfile",
     "purger": "node --env-file-if-exists=.env src/purger.ts",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

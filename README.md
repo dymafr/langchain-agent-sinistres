@@ -41,6 +41,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
+| `npm run controler <gestionnaire>` | Vérifie qu'un serveur en ligne accepte une session, refuse le reste, et joint ses bases |
+| `npm run dockerfile` | Écrit le Dockerfile du serveur, d'après `langgraph.json` |
 | `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
@@ -72,6 +74,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
 | `src/serveur.ts` | Ce que l'application demande à Agent Server |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
+| `src/environnement.ts` | Les réglages exigés en production |
+| `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |

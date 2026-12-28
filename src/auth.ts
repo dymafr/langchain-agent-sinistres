@@ -1,6 +1,7 @@
 // Qui parle au serveur d'agents, et ce que cette personne peut y faire.
 import { Auth, HTTPException } from "@langchain/langgraph-sdk/auth";
 import type { Command } from "@langchain/langgraph-sdk";
+import "./environnement.ts"; // en premier : rien ne part à moitié réglé
 import { contexteDe } from "./contexte.ts";
 import { session } from "./fourni/jetons.ts";
 

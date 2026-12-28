@@ -1,7 +1,8 @@
 {
   "graphs": {
     "agent": "./src/agent.ts:agent",
-    "instruction": "./src/instruction.ts:instruction"
+    "instruction": "./src/instruction.ts:instruction",
+    "sante": "./src/sante.ts:sante"
   },
   "env": ".env"
 }

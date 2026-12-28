@@ -6,7 +6,9 @@ import { signer } from "./fourni/jetons.ts";
 
 export const reseau = new MCPAdapter({
   servers: {
-    artisans: { url: "http://127.0.0.1:4100/mcp" },
+    artisans: {
+      url: process.env.ARTISANS_URL ?? "http://127.0.0.1:4100/mcp",
+    },
   },
 });
 
