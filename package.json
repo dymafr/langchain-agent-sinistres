@@ -72,6 +72,8 @@
     "encours": "node --env-file-if-exists=.env src/encours.ts",
     "avis": "node --env-file-if-exists=.env src/avis.ts",
     "incidents": "node --env-file-if-exists=.env src/incidents.ts",
+    "proposer": "node --env-file-if-exists=.env src/proposer.ts",
+    "essayer": "node --env-file-if-exists=.env src/essayer.ts",
     "surveiller": "node --env-file-if-exists=.env src/surveiller.ts",
     "avancement": "node --env-file-if-exists=.env src/avancement.ts",
     "decider": "node --env-file-if-exists=.env src/decider.ts",
