@@ -54,6 +54,8 @@
     "poser": "node --env-file-if-exists=.env src/poser.ts",
     "vitrier": "node --env-file-if-exists=.env src/fourni/vitrier.ts",
     "devis": "node --env-file-if-exists=.env src/devis.ts",
+    "meteo": "langgraphjs dev --config services/meteo/langgraph.json --port 2025 --no-browser",
+    "releve": "node --env-file-if-exists=.env src/meteo.ts",
     "purger": "node --env-file-if-exists=.env src/purger.ts",
     "assistants": "node src/assistants.ts",
     "verifier": "node --env-file-if-exists=.env src/fourni/verifier.ts",

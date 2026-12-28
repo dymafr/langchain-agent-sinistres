@@ -19,6 +19,7 @@ import { demanderPiece } from "./demandes.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
 import { calculer, DEVIS, lireDevis, SEUIL } from "./indemnite.ts";
 import { noter } from "./journal.ts";
+import { lireMeteo } from "./meteo.ts";
 import { lireContrat } from "./outils.ts";
 import { constater } from "./pieces.ts";
 import { points } from "./points.ts";
@@ -82,6 +83,11 @@ const chercher: Etape = async ({ declaration }, execution) => {
   const question = `Qu'est-ce qui est couvert, et exclu ? ${declaration}`;
   const messages = await appeler(chercherClause, { question }, execution);
   return { messages };
+};
+
+/** Le graphe d'une autre équipe, sur un autre serveur. */
+const meteo: Etape = async ({ dossier, date }, { signal }) => {
+  return { constats: [await lireMeteo(dossier, date, signal)] };
 };
 
 const controler: Etape = ({ date, fiche, contrat }) => {
@@ -184,6 +190,7 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
     retryPolicy: { retryOn: (e) => e instanceof PanneBase },
   })
   .addNode("chercher", chercher)
+  .addNode("meteo", meteo)
   .addNode("controler", controler)
   .addNode("alerter", alerter)
   .addNode("refuser", refuser)
@@ -205,8 +212,8 @@ export const instruction = new StateGraph(ETAT, CONTEXTE)
   })
   .addEdge(START, "lire")
   .addConditionalEdges("lire", selonFiche,
-    ["alerter", "consulter", "chercher"])
-  .addEdge(["consulter", "chercher"], "controler")
+    ["alerter", "consulter", "chercher", "meteo"])
+  .addEdge(["consulter", "chercher", "meteo"], "controler")
   .addConditionalEdges("controler", selonRegles,
     ["refuser", "analyser", "rediger"])
   .addEdge("analyser", "rediger")

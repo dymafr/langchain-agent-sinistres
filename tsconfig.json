@@ -3,5 +3,5 @@
     "target": "ESNext", "module": "NodeNext", "types": ["node"], "strict": true, "noEmit": true, "skipLibCheck": true, "resolveJsonModule": true,
     "allowImportingTsExtensions": true, "erasableSyntaxOnly": true, "verbatimModuleSyntax": true
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "services"]
 }

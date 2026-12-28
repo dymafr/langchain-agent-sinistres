@@ -55,6 +55,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run references` | Pose à l'agent dix questions dont on connaît la réponse, et note chacune |
 | `npm run demander "question"` | Pose une question à l'agent, et affiche ses outils et ses jetons |
 | `npm run indexer` | Range un vecteur par article des conditions générales dans la base |
+| `npm run meteo` | Lance le service Météo, un autre serveur d'agents, sur le port 2025 |
+| `npm run releve Rochebrune 2026-03-14` | Interroge son graphe, étape par étape |
 | `npm run chercher "question"` | Compare la recherche par les mots et par le sens |
 | `npm run partenaire` | Lance le serveur MCP du réseau d'artisans, sur le port 4100 |
 | `npm run partenaires` | Lit les rendez-vous de deux gestionnaires sur ce serveur, sans modèle |
@@ -75,6 +77,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/mcp.ts` | Le serveur MCP de l'agent |
 | `src/reparateur.ts`, `src/devis.ts` | Le dialogue avec l'agent d'un réparateur, par A2A |
 | `src/fourni/vitrier.ts` | L'agent de ce réparateur, à lancer à côté de la console |
+| `src/meteo.ts` | Le graphe distant du service Météo, et l'étape qui l'utilise |
+| `services/meteo/` | Ce service : son graphe, son accès, ses relevés |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |

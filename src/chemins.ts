@@ -4,10 +4,10 @@ import type { Fiche } from "./fiche.ts";
 import { SEUIL } from "./indemnite.ts";
 import type { ReponseSignee } from "./reponse.ts";
 
-/** Un blessé : une personne prend la suite. Sinon, les deux lectures. */
+/** Un blessé : une personne prend la suite. Sinon, les trois lectures. */
 export function selonFiche({ fiche }: { fiche?: Fiche }) {
   if (fiche!.blesses) return "alerter";
-  return ["consulter", "chercher"];
+  return ["consulter", "chercher", "meteo"];
 }
 
 /** Un motif de refus : le texte est fixé. Sinon, une analyse par pièce. */

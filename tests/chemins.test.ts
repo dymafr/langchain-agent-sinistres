@@ -4,13 +4,13 @@ import { Send } from "@langchain/langgraph";
 import { selonFiche, selonRegles } from "../src/chemins.ts";
 
 const EAU = { cause: "Eau" as const, date: null, zones: [] };
-const LECTURES = ["consulter", "chercher"];
+const LECTURES = ["consulter", "chercher", "meteo"];
 
 test("un blessé : une personne prend la suite", () => {
   assert.equal(selonFiche({ fiche: { ...EAU, blesses: true } }), "alerter");
 });
 
-test("personne n'est blessé, ou rien n'est dit : les deux lectures", () => {
+test("personne n'est blessé, ou rien n'est dit : les trois lectures", () => {
   for (const blesses of [false, null]) {
     assert.deepEqual(selonFiche({ fiche: { ...EAU, blesses } }), LECTURES);
   }
