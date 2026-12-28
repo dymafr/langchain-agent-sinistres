@@ -43,6 +43,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run vitrier` | Lance l'agent de la Vitrerie Marlin, un partenaire, sur le port 4300 |
 | `npm run devis "demande"` | Demande un devis à cet agent, sans passer par le nôtre |
 | `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
+| `npm run avis` | Liste les réponses jugées inutiles, avec leur raison |
 | `npm run surveiller [jour]` | Signale les dossiers que plus rien ne fait avancer |
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |

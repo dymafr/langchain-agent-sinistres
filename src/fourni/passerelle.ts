@@ -34,6 +34,8 @@ const ouvrirFil = await chargerConversations();
 /** Agent Server, dès que AGENT_SERVER_URL est dans .env : l'agent tourne alors là-bas, et src/serveur.ts lui parle. */
 const serveur = process.env.AGENT_SERVER_URL ? await import(join(RACINE, "src/serveur.ts")) : undefined;
 /** Les gestionnaires, dès que src/contexte.ts existe. Sans Agent Server, un menu de la console remplace la connexion. Avec lui, l'identité vient de la session (connexion.ts), et la passerelle n'envoie que les dossiers de cette personne. */
+/** Les avis des gestionnaires, dès que src/avis.ts existe : il exporte AVIS et garder(jeton, auteur, dossier, fil, avis). */
+const avis = serveur && existsSync(join(RACINE, "src/avis.ts")) ? await import(join(RACINE, "src/avis.ts")) : undefined;
 const gestionnaires: { identifiant: string; nom: string; dossiers: string[] }[] = contexteDe ? await lireJson("donnees/compagnie/gestionnaires.json") : [];
 
 async function chargerAgent(): Promise<{ agent: any; erreur?: string }> {
@@ -86,6 +88,7 @@ async function executerLaBas(dossier: string, demande: object, conversation: str
     let enAttente = false;
     for await (const [espace, mode, donnees] of serveur.suivre(serveur.clientDe(jeton), conversation, dossier, demande)) {
       if (ferme.aborted) return; // plus personne ne lit : le serveur, lui, continue
+      if ((mode as string) === "metadata") envoyer({ type: "execution.numero", execution: (donnees as any).run_id });
       for (const evenement of [...suivre(mode, donnees), ...traduire(espace, mode, relire(mode, donnees))]) {
         enAttente ||= evenement.type === "interruption";
         envoyer(evenement);
@@ -152,7 +155,7 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
     return envoyerJson(reponse, 200, {
       version, demarrage, dossiers: visibles.map((d) => ({ ...d, message: presenter(d) })), plans: Object.fromEntries(visibles.map((d) => [d.id, plans[d.id]])),
       gestionnaires: serveur ? (CHOIX_LIBRE ? gestionnaires.map(({ identifiant, nom }) => ({ identifiant, nom })) : []) : gestionnaires,
-      ...(serveur && { session: moi ? { identifiant: moi.identifiant, nom: moi.nom } : null }),
+      ...(serveur && { session: moi ? { identifiant: moi.identifiant, nom: moi.nom } : null, avis: Boolean(avis) }),
       agent: description, erreurAgent: agent ? undefined : erreurAgent ?? SANS_AGENT,
     });
   }
@@ -173,6 +176,12 @@ async function repondre(requete: IncomingMessage, reponse: ServerResponse) {
     if (!dossier) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." });
     const gestionnaire = serveur ? moi : gestionnaires.find((g) => g.identifiant === (corps.gestionnaire ?? gestionnaires[0]?.identifiant));
     if (gestionnaires.length && !gestionnaire?.dossiers.includes(dossier.id)) return envoyerJson(reponse, 404, { erreur: "Dossier inconnu." }); // la même réponse : elle ne dit pas que le dossier existe
+    if (pathname === "/api/avis" && avis) {
+      const lu = avis.AVIS.safeParse(corps);
+      if (!lu.success || !corps.conversation) return envoyerJson(reponse, 400, { erreur: "Avis incomplet." });
+      const garde = await avis.garder(connexion!.jeton, moi!.identifiant, dossier.id, String(corps.conversation), lu.data).then(() => true, (erreur: unknown) => void console.error(erreur));
+      return garde ? envoyerJson(reponse, 200, {}) : envoyerJson(reponse, 502, { erreur: "Avis non enregistré." });
+    }
     const contexte = gestionnaire && await contexteDe!(gestionnaire.identifiant);
     const conversation = corps.conversation ?? randomUUID();
     let entree: any;

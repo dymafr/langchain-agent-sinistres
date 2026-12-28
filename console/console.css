@@ -80,6 +80,11 @@ article + article { margin-top: 16px; }
 .ecarte .regle { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 14px; line-height: 20px; color: var(--second); text-decoration: none; }
 .clause { margin: 12px 0 0; padding: 10px 14px; border-left: 3px solid var(--accent); background: var(--fond); font-size: 14px; line-height: 20px; color: var(--second); }
 .clause p { margin: 4px 0 0; font-size: 14px; line-height: 20px; }
+.juger { display: flex; align-items: flex-end; gap: 8px; margin-top: 10px; font-size: 14px !important; line-height: 20px !important; color: var(--second); }
+.juger button { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--fond); color: var(--encre); font: 500 14px/20px var(--corps); cursor: pointer; }
+.juger label { flex: 1; display: grid; gap: 4px; font-size: 13px; line-height: 18px; }
+.juger input { height: 36px; padding: 0 10px; border: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--filet-2); color: var(--encre); font: 400 15px/20px var(--corps); }
+.juger input:focus-visible { outline-offset: -2px; } /* le bloc défile : il couperait le contour */
 article small { display: block; margin-bottom: 2px; font-size: 13px; color: var(--tiers); }
 article p { font-size: 17px; line-height: 27px; white-space: pre-wrap; }
 article.vous p { font-size: 15px; line-height: 23px; color: var(--second); }

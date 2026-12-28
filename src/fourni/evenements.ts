@@ -58,6 +58,7 @@ export type Decision =
 export type Evenement =
   // L'exécution
   | { type: "execution.debut" }
+  | { type: "execution.numero"; execution: string } // sur Agent Server : un avis la désigne
   | { type: "execution.fin"; statut: "termine" | "erreur"; erreur?: string }
   | { type: "message.morceau"; messageId: string; texte: string }
   | { type: "reflexion.morceau"; texte: string }

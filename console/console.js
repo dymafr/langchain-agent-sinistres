@@ -81,7 +81,25 @@ function fil(e) {
   const attend = e.statut === "cours" && e.messages.at(-1).auteur === "vous";
   return e.messages.map((m, i) => message(m, echange, e.statut === "cours" && i === e.messages.length - 1)).join("") + (attend ? '<p class="attente">Le modèle n\'a pas encore répondu.</p>' : "");
 }
-const message = (m, echange, enCours) => `<article class="${m.auteur}${m.regle ? " ecarte" : ""}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.decision ? resumer(m.decision) : m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p>${m.regle ? `<p class="regle">${icone("alerte")}<span>${net(m.regle)}</span></p>` : ""}${(m.clauses ?? []).map((c) => `<blockquote class="clause"><strong>Article ${net(c.article)}</strong> ${net(c.titre)}<p>${net(c.extrait)}</p></blockquote>`).join("")}</article>`;
+const message = (m, echange, enCours) => `<article class="${m.auteur}${m.regle ? " ecarte" : ""}">${echange ? `<small>${m.auteur === "vous" ? "Vous" : "Agent"}</small>` : ""}<p>${net(m.decision ? resumer(m.decision) : m.texte)}${enCours === true && m.auteur === "agent" ? '<i class="curseur"></i>' : ""}</p>${m.regle ? `<p class="regle">${icone("alerte")}<span>${net(m.regle)}</span></p>` : ""}${(m.clauses ?? []).map((c) => `<blockquote class="clause"><strong>Article ${net(c.article)}</strong> ${net(c.titre)}<p>${net(c.extrait)}</p></blockquote>`).join("")}${enCours === false ? juger(m) : ""}</article>`;
+
+/** Sous une réponse finie : utile, ou pas utile et pourquoi. La passerelle relit elle-même la question et la réponse. */
+function juger(m) {
+  const derniere = m.execution && etat().messages.findLast((x) => x.execution === m.execution) === m; // pas les phrases dites avant un outil
+  if (!serveur.avis || !derniere || occupe()) return "";
+  if (m.avis === "ouvert") return `<form class="juger" data-juger="${m.id}"><label>Que manque-t-il ?<input name="commentaire" maxlength="500" autocomplete="off"></label><button type="submit">Envoyer</button></form>`;
+  if (m.avis) return `<p class="juger">${m.avis}</p>`;
+  return `<p class="juger" data-juger="${m.id}"><button data-utile="oui">Utile</button><button data-utile="non">Pas utile</button></p>`;
+}
+const juge = (cible) => etat()?.messages.find((m) => m.id === cible.closest("[data-juger]")?.dataset.juger);
+async function envoyerAvis(m, utile, commentaire = "") {
+  const e = etat();
+  const corps = { dossierId: choisi, conversation: e.conversation, execution: m.execution, message: m.id, utile, commentaire };
+  const reponse = await fetch("/api/avis", { method: "POST", body: JSON.stringify(corps) }).catch(() => null);
+  m.avis = reponse?.ok ? "Avis enregistré." : "Avis non enregistré : regardez le terminal de la console.";
+  dessiner();
+}
+
 
 function mesures(e) {
   const t = totaux(e), cases = [["Durée", e.journal.length ? duree(e.statut === "cours" ? horloge : e.duree) : "–"], ["Premier mot", t.premierMot === undefined ? "–" : duree(t.premierMot)], ["Jetons en entrée", t.connus ? nombre(t.entree) : "–"], ["Jetons en sortie", t.connus ? nombre(t.sortie) : "–"]];
@@ -153,10 +171,22 @@ async function demander(chemin, corps = {}) {
 }
 
 document.addEventListener("click", (c) => {
+  const utile = c.target.closest("[data-utile]")?.dataset.utile;
+  if (utile === "oui") return void envoyerAvis(juge(c.target), true);
+  if (utile === "non") {
+    juge(c.target).avis = "ouvert";
+    dessiner();
+    return document.querySelector(".juger input").focus();
+  }
   const id = c.target.closest("[data-dossier]")?.dataset.dossier;
   if (!id) return;
   choisi = id;
   dessiner();
+});
+document.addEventListener("submit", (s) => {
+  if (!s.target.matches("form.juger")) return;
+  s.preventDefault();
+  void envoyerAvis(juge(s.target), false, new FormData(s.target).get("commentaire"));
 });
 document.addEventListener("change", async (c) => {
   if (c.target.id !== "gestionnaire") return;

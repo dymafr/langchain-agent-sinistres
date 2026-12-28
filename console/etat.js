@@ -4,7 +4,7 @@ export const nouvelEtat = () => ({ statut: "pret", conversation: null, messages:
 /** Une nouvelle demande : le fil de la conversation continue, l'exécution affichée repart de zéro. */
 export function commencer(etat, question) {
   if (question) etat.messages.push({ auteur: "vous", texte: question });
-  Object.assign(etat, { statut: "cours", journal: [], appels: [], duree: 0, attentes: [], erreur: null });
+  Object.assign(etat, { statut: "cours", journal: [], appels: [], duree: 0, attentes: [], erreur: null, execution: undefined });
 }
 
 export function recevoir(etat, e) {
@@ -18,9 +18,10 @@ export function recevoir(etat, e) {
       etat.erreur = e.erreur ?? null;
       for (const a of etat.appels) if (a.fin === undefined) Object.assign(a, { fin: e.t, erreur: "Interrompu" });
       break;
+    case "execution.numero": etat.execution = e.execution; break;
     case "message.morceau": {
       let message = etat.messages.find((m) => m.id === e.messageId);
-      if (!message) etat.messages.push((message = { auteur: "agent", id: e.messageId, texte: "", debut: e.t }));
+      if (!message) etat.messages.push((message = { auteur: "agent", id: e.messageId, texte: "", debut: e.t, execution: etat.execution }));
       message.texte += e.texte;
       break;
     }
