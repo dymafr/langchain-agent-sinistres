@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 
 /** La version en service. */
-export const VERSION = "v1";
+export const VERSION = "v4";
 
 /** Une version des consignes : un fichier du dossier consignes. */
 export const lireConsignes = (version: string) =>
