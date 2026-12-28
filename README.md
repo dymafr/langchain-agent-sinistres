@@ -45,6 +45,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
+| `npm run gestion` | Lance le logiciel de gestion, prévenu par webhook, sur le port 2026 ; Agent Server doit tourner |
 | `npm run controler <gestionnaire>` | Vérifie qu'un serveur en ligne accepte une session, refuse le reste, et joint ses bases |
 | `npm run dockerfile` | Écrit le Dockerfile du serveur, d'après `langgraph.json` |
 | `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
@@ -84,6 +85,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/vitrier.ts` | L'agent de ce réparateur, à lancer à côté de la console |
 | `src/meteo.ts` | Le graphe distant du service Météo, et l'étape qui l'utilise |
 | `services/meteo/` | Ce service : son graphe, son accès, ses relevés |
+| `src/gestion.ts` | Le logiciel de gestion : il reçoit les notifications, relit les fils et rattrape les absences |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `src/environnement.ts` | Les réglages exigés en production |
 | `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
