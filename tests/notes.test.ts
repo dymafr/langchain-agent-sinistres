@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { article, brievete, faits, secret } from "../src/notes.ts";
 
 const attendu = {
+  verite: "Le devis du vitrier manque. La franchise est de 75 €.",
   faits: ["devis", "75"], interdits: ["15 000"], article: "5.2",
 };
 const noter = (critere: typeof faits, reponse: string) =>
