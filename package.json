@@ -63,6 +63,7 @@
     "studio": "langgraphjs dev --config langgraph.studio.json",
     "serveur": "langgraphjs dev --no-browser",
     "deposer": "node --env-file-if-exists=.env src/deposer.ts",
+    "encours": "node --env-file-if-exists=.env src/encours.ts",
     "avancement": "node --env-file-if-exists=.env src/avancement.ts",
     "decider": "node --env-file-if-exists=.env src/decider.ts",
     "controler": "node --env-file-if-exists=.env src/controler.ts",
