@@ -42,6 +42,11 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run poser "question" [dossier]` | Interroge l'agent par ce serveur MCP, au nom de `UTILISATEUR` |
 | `npm run vitrier` | Lance l'agent de la Vitrerie Marlin, un partenaire, sur le port 4300 |
 | `npm run devis "demande"` | Demande un devis à cet agent, sans passer par le nôtre |
+| `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
+| `npm run avancement` | Dit où en sont ces dossiers |
+| `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
+| `npm run controler <gestionnaire>` | Vérifie qu'un serveur en ligne accepte une session, refuse le reste, et joint ses bases |
+| `npm run dockerfile` | Écrit le Dockerfile du serveur, d'après `langgraph.json` |
 | `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
 | `npm run modele` | Pose une question au modèle seul, sans l'agent |
@@ -80,6 +85,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/meteo.ts` | Le graphe distant du service Météo, et l'étape qui l'utilise |
 | `services/meteo/` | Ce service : son graphe, son accès, ses relevés |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
+| `src/environnement.ts` | Les réglages exigés en production |
+| `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |

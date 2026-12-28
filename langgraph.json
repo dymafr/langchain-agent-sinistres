@@ -1,8 +1,10 @@
 {
   "node_version": "24",
+  "dockerfile_lines": ["ENV NODE_ENV=production"],
   "graphs": {
     "agent": "./src/agent.ts:agent",
-    "instruction": "./src/instruction.ts:instruction"
+    "instruction": "./src/instruction.ts:instruction",
+    "sante": "./src/sante.ts:sante"
   },
   "auth": {
     "path": "./src/auth.ts:auth",

@@ -27,6 +27,7 @@ export async function* suivre(
     streamMode: ["messages-tuple", "tools", "updates", "values", "custom"],
     streamSubgraphs: true,
     onDisconnect: "continue", // l'écran se ferme, l'agent finit
+    multitaskStrategy: "enqueue", // un second message attend le premier
   });
   for await (const { event, data } of flux) {
     if (event === "error") {
@@ -37,10 +38,10 @@ export async function* suivre(
   }
 }
 
-/** Son dernier fil sur un dossier, s'il existe. */
+/** Sa dernière conversation sur un dossier, si elle existe. */
 export async function retrouver(client: Client, dossier: string) {
   const fils = await client.threads.search({
-    metadata: { dossier },
+    metadata: { dossier, graph_id: "agent" }, // pas l'instruction
     sortBy: "updated_at", sortOrder: "desc", limit: 1,
   });
   return fils.at(0);
