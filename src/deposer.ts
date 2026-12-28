@@ -23,6 +23,7 @@ export async function deposer(dossier: string, declaration: any) {
     input: enErreur ? null : depart, // null : reprendre au dernier point
     config: { recursion_limit: 12 },
     multitaskStrategy: "reject", // jamais deux à la fois sur ce fil
+    webhook: process.env.GESTION_WEBHOOK, // à prévenir quand elle finit
   });
   return enErreur ? "repris" : "déposé";
 }

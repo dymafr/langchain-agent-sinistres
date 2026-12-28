@@ -40,6 +40,11 @@ export const auth = new Auth()
     // Répondre à une question, oui. Changer l'état ou l'étape, non.
     const { update, goto }: Command = value.kwargs.command ?? {};
     if (update || goto) throw refuser(403, "Répondez seulement.");
+    // Le serveur n'écrit qu'à notre logiciel de gestion.
+    const { webhook } = value.kwargs;
+    if (webhook && webhook !== process.env.GESTION_WEBHOOK) {
+      throw refuser(403, "Adresse de webhook refusée.");
+    }
     // Le contexte vient d'ici, jamais de la demande.
     value.kwargs.context = await contexteDe(user.identity);
     return { gestionnaire: user.identity };

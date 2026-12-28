@@ -72,6 +72,7 @@
     "encours": "node --env-file-if-exists=.env src/encours.ts",
     "avancement": "node --env-file-if-exists=.env src/avancement.ts",
     "decider": "node --env-file-if-exists=.env src/decider.ts",
+    "gestion": "node --env-file-if-exists=.env src/gestion.ts",
     "controler": "node --env-file-if-exists=.env src/controler.ts",
     "dockerfile": "langgraphjs dockerfile Dockerfile",
     "purger": "node --env-file-if-exists=.env src/purger.ts",

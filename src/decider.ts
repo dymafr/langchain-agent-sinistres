@@ -24,6 +24,7 @@ export async function decider(auteur: string, dossier: string, reponse: object) 
     await client.runs.wait(fil.thread_id, "instruction", {
       command: { resume: { [question.id]: lue.data } }, // à celle-ci
       multitaskStrategy: "reject", // une seule réponse à la fois
+      webhook: process.env.GESTION_WEBHOOK,
     });
   } catch (erreur: any) {
     const occupe = [409, 422].includes(erreur.status);
