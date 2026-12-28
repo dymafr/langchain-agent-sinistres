@@ -1,0 +1,6 @@
+{
+  "node_version": "24",
+  "graphs": { "releve": "./releve.ts:releve" },
+  "auth": { "path": "./acces.ts:auth", "disable_studio_auth": true },
+  "env": "../../.env"
+}

@@ -6,7 +6,7 @@ import {
 
 // Ces outils rapportent un texte écrit par un inconnu.
 // Le spécialiste « suivi » lit les courriers : sa réponse aussi.
-const EXTERIEURS = ["lire_courrier", "suivi"];
+const EXTERIEURS = ["lire_courrier", "suivi", "demander_devis"];
 // Ces outils modifient quelque chose, ou écrivent à l'extérieur.
 const ACTIONS = [
   "demander_piece", "retenir_preference", "artisans_trouver",

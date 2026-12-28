@@ -38,6 +38,10 @@ docker compose down -v        # la supprimer, avec ses données
 | --- | --- |
 | `npm run console` | Ouvre la console sur http://localhost:3000 et relance l'agent à chaque modification du code |
 | `npm run serveur` | Lance Agent Server en développement, sur le port 2024 ; ajoutez `AGENT_SERVER_URL` dans `.env` pour que la console s'en serve |
+| `npm run mcp` | Expose l'agent à d'autres assistants par MCP, sur le port 4200 ; Agent Server doit tourner |
+| `npm run poser "question" [dossier]` | Interroge l'agent par ce serveur MCP, au nom de `UTILISATEUR` |
+| `npm run vitrier` | Lance l'agent de la Vitrerie Marlin, un partenaire, sur le port 4300 |
+| `npm run devis "demande"` | Demande un devis à cet agent, sans passer par le nôtre |
 | `npm run deposer [dossiers]` | Confie des dossiers à Agent Server, sans attendre |
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
@@ -56,6 +60,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run references` | Pose à l'agent dix questions dont on connaît la réponse, et note chacune |
 | `npm run demander "question"` | Pose une question à l'agent, et affiche ses outils et ses jetons |
 | `npm run indexer` | Range un vecteur par article des conditions générales dans la base |
+| `npm run meteo` | Lance le service Météo, un autre serveur d'agents, sur le port 2025 |
+| `npm run releve Rochebrune 2026-03-14` | Interroge son graphe, étape par étape |
 | `npm run chercher "question"` | Compare la recherche par les mots et par le sens |
 | `npm run partenaire` | Lance le serveur MCP du réseau d'artisans, sur le port 4100 |
 | `npm run partenaires` | Lit les rendez-vous de deux gestionnaires sur ce serveur, sans modèle |
@@ -73,6 +79,11 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/fourni/evenements.ts` | La liste des événements, avec leurs champs |
 | `src/fourni/partenaire.ts` | Le serveur MCP d'un partenaire, à lancer à côté de la console |
 | `src/serveur.ts` | Ce que l'application demande à Agent Server |
+| `src/mcp.ts` | Le serveur MCP de l'agent |
+| `src/reparateur.ts`, `src/devis.ts` | Le dialogue avec l'agent d'un réparateur, par A2A |
+| `src/fourni/vitrier.ts` | L'agent de ce réparateur, à lancer à côté de la console |
+| `src/meteo.ts` | Le graphe distant du service Météo, et l'étape qui l'utilise |
+| `services/meteo/` | Ce service : son graphe, son accès, ses relevés |
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `src/environnement.ts` | Les réglages exigés en production |
 | `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
