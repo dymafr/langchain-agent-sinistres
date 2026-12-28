@@ -1,5 +1,6 @@
 // L'équipe de l'expert : deux agents, chacun avec un seul travail.
 import type { SubAgent } from "deepagents";
+import { LECTURE_SEULE } from "./droits.ts";
 
 export const mesures: SubAgent = {
   name: "mesures",
@@ -9,6 +10,7 @@ export const mesures: SubAgent = {
 Une zone est sèche dès qu'elle reste sous le seuil écrit dans la note.
 Réponds en trois phrases, sans liste : la réponse, puis sa preuve.`,
   tools: [], // les fichiers lui suffisent
+  permissions: LECTURE_SEULE,
 };
 
 export const controleur: SubAgent = {
@@ -21,5 +23,6 @@ refais chaque calcul, ligne par ligne, puis les totaux.
 Ne modifie aucun fichier. Rends les erreurs, une phrase chacune,
 avec la correction. Ne dis rien de ce qui est juste.`,
   tools: [],
+  permissions: LECTURE_SEULE,
   skills: ["/competences/chiffrer-dommages/"], // celle-ci, et elle seule
 };

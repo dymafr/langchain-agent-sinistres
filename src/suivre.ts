@@ -5,18 +5,18 @@ import type { expert } from "./expert.ts";
 
 const SIGNES = { completed: "✓", in_progress: "▶", pending: "·" };
 
-/** Donne la mission à l'agent, montre son travail, et rend l'état final. */
-export async function suivre(
-  agent: typeof expert, mission: string, context: Contexte,
-) {
+type Entree = Parameters<typeof expert.stream>[0]; // une mission, ou la suite
+type Fil = { context: Contexte; configurable: { thread_id: string } };
+
+/** Fait avancer l'agent sur son fil, montre son travail, et rend l'état. */
+export async function suivre(agent: typeof expert, entree: Entree, fil: Fil) {
   const flux = await agent.stream(
-    { messages: [{ role: "user", content: mission }] },
-    { context, streamMode: ["updates", "values"] },
+    entree, { ...fil, streamMode: ["updates", "values"] },
   );
   let final;
   for await (const [mode, morceau] of flux) {
     if (mode === "values") {
-      final = morceau; // le dernier est l'état final
+      final = morceau; // le dernier est l'état à la fin, ou à l'arrêt
       continue;
     }
     const reponse = morceau.model_request?.messages?.at(-1);
