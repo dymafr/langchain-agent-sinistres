@@ -3,4 +3,5 @@
 .langgraph_api
 node_modules
 journaux
+rapports
 tests
