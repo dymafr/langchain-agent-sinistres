@@ -6,6 +6,7 @@ export type Attendu = {
   faits: string[];
   interdits: string[];
   article: string | null;
+  outils: string[];
 };
 type Cas = {
   outputs: Record<string, any>;
