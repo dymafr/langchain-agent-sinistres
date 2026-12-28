@@ -5,10 +5,12 @@ import {
 } from "langchain";
 
 // Ces outils rapportent un texte écrit par un inconnu.
-const EXTERIEURS = ["lire_courrier"];
+// Le spécialiste « suivi » lit les courriers : sa réponse aussi.
+const EXTERIEURS = ["lire_courrier", "suivi"];
 // Ces outils modifient quelque chose, ou écrivent à l'extérieur.
 const ACTIONS = [
   "demander_piece", "retenir_preference", "artisans_trouver",
+  "reparations",
 ];
 
 const estResume = (m: BaseMessage) =>

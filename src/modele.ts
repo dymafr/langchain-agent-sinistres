@@ -14,6 +14,11 @@ export const modele = await initChatModel(
 export const repli = await initChatModel(
   process.env.MODELE_REPLI || "anthropic:claude-sonnet-5-6", REGLAGES,
 );
+// Pour un long travail : des réponses plus longues, et plus de temps.
+export const modeleLong = await initChatModel(
+  process.env.MODELE || "anthropic:claude-haiku-5-5",
+  { ...REGLAGES, maxTokens: 20_000, clientOptions: { timeout: 300_000 } },
+);
 
 // npm run modele : une question au modèle seul, sans l'agent.
 if (import.meta.main) {

@@ -1,6 +1,8 @@
 {
   "graphs": {
-    "instruction": "./src/instruction.ts:instruction"
+    "instruction": "./src/instruction.ts:instruction",
+    "expert": "./src/expert.ts:expert",
+    "guichet": "./src/guichet.ts:guichet"
   },
   "env": ".env"
 }
