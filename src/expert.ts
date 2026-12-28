@@ -15,18 +15,7 @@ S'il manque une information, dis laquelle, sans la deviner.
 Pour le dossier ORM-1234, les pièces sont dans /pieces/ORM-1234/,
 et ton rapport va dans /rapports/ORM-1234.md.
 Les règles sont dans /conditions/conditions-generales.md.
-
-Un rapport tient en quarante lignes : la cause, un tableau
-des dommages (demandé, retenu, pourquoi), les écarts entre
-les pièces, ce qui manque pour décider.
-Commence par ton plan : cinq tâches au plus, à cocher une par une.
-La vétusté se compte en années pleines, à la date du sinistre.
-Une zone est sèche dès qu'elle reste sous le seuil de la note.
-Quand une pièce affirme et qu'une autre mesure, vérifie la mesure.
-Lis toi-même les pièces courtes. N'ouvre pas un relevé de mesures :
-confie la question à mesures.
-Fais relire ton rapport une fois à controleur, puis corrige-le.
-Le rapport est dans le fichier : ta réponse tient en deux phrases.`;
+Quand une pièce affirme et qu'une autre mesure, vérifie la mesure.`;
 
 export const expert = createDeepAgent({
   model: modeleLong,
@@ -34,6 +23,7 @@ export const expert = createDeepAgent({
   tools: [lireContrat],
   contextSchema: CONTEXTE,
   backend: dossiers,
+  skills: ["/competences/"], // lues à la demande
   subagents: [mesures, controleur],
   middleware: [
     todoListMiddleware(), // le plan de travail

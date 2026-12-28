@@ -14,6 +14,7 @@ export const dossiers = new CompositeBackend(
   {
     "/pieces/": disque("donnees/expertise"),
     "/conditions/": disque("donnees/documents"),
+    "/competences/": disque("competences"),
     "/rapports/": disque("rapports"),
   },
 );

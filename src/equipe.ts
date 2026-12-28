@@ -16,10 +16,10 @@ export const controleur: SubAgent = {
   description: "Contrôle les montants d'un rapport terminé. "
     + "Donner le chemin du rapport, et le dossier des pièces.",
   systemPrompt: `Tu contrôles un rapport que tu n'as pas écrit.
-Refais chaque calcul, ligne par ligne, puis les totaux.
-La vétusté se compte en années pleines, à la date du sinistre.
-Compare chaque montant demandé à sa pièce.
+Lis la compétence chiffrer-dommages, puis applique ses règles :
+refais chaque calcul, ligne par ligne, puis les totaux.
 Ne modifie aucun fichier. Rends les erreurs, une phrase chacune,
 avec la correction. Ne dis rien de ce qui est juste.`,
   tools: [],
+  skills: ["/competences/chiffrer-dommages/"], // celle-ci, et elle seule
 };
