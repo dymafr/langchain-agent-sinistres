@@ -2,6 +2,7 @@
 import { createDeepAgent } from "deepagents";
 import { todoListMiddleware } from "langchain";
 import { budget } from "./budget.ts";
+import { calculer } from "./calcul.ts";
 import { CONTEXTE } from "./contexte.ts";
 import { sauvegarde } from "./conversations.ts";
 import { dossiers } from "./dossiers.ts";
@@ -23,7 +24,7 @@ Quand une pièce affirme et qu'une autre mesure, vérifie la mesure.`;
 export const expert = createDeepAgent({
   model: modeleLong,
   systemPrompt: CONSIGNES,
-  tools: [lireContrat, envoyerRapport],
+  tools: [lireContrat, envoyerRapport, calculer],
   contextSchema: CONTEXTE,
   backend: dossiers,
   permissions: DROITS,

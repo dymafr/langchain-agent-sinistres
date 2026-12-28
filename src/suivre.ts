@@ -24,6 +24,7 @@ export async function suivre(agent: typeof expert, entree: Entree, fil: Fil) {
     for (const { name, args } of appels || []) {
       if (name === "write_todos") continue; // montré juste après
       console.log(`→ ${name}`, args.subagent_type ?? Object.values(args)[0]);
+      if (name === "calculer") console.log(args.code); // à relire
     }
     for (const { content, status } of morceau.tools?.todos ?? []) {
       console.log(SIGNES[status], content);
