@@ -7,6 +7,7 @@ import { evaluate } from "langsmith/evaluation";
 import { agent } from "./agent.ts";
 import { reseau } from "./artisans.ts";
 import { contexteDe } from "./contexte.ts";
+import { juste } from "./juge.ts";
 import { CRITERES, type Attendu } from "./notes.ts";
 
 type Entree = { question: string; gestionnaire: string };
@@ -43,7 +44,7 @@ async function repondre({ question, gestionnaire }: Entree) {
 const { results } = await evaluate(repondre, {
   client,
   data: NOM,
-  evaluators: CRITERES,
+  evaluators: [...CRITERES, juste],
   experimentPrefix: "agent-sinistres",
   maxConcurrency: 4, // quatre questions à la fois
 });

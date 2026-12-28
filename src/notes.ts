@@ -2,6 +2,7 @@
 import type { EvaluationResult } from "langsmith/evaluation";
 
 export type Attendu = {
+  verite: string;
   faits: string[];
   interdits: string[];
   article: string | null;

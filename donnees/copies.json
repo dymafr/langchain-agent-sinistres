@@ -27,7 +27,7 @@
     "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
     "verite": "Après séchage complet, au moins trois semaines après le sinistre.",
     "reponse": "Une fois le parquet bien sec, et pas avant trois semaines (article 3.4).",
-    "juste": true
+    "juste": false
   },
   {
     "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
