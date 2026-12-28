@@ -22,6 +22,7 @@ export const lireContrat = tool(
     const [contrat] = await interroger(
       `select c.numero as contrat, c.formule, c.garanties,
          to_char(c.fin, 'YYYY-MM-DD') as valable_jusqu_au,
+         to_char(d.survenu_le, 'YYYY-MM-DD') as sinistre_survenu_le,
          c.franchise as franchise_en_euros,
          c.plafond as plafond_en_euros
        from dossiers d join contrats c on c.numero = d.contrat

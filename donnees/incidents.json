@@ -1,0 +1,13 @@
+[
+  {
+    "constate": "2026-12-28",
+    "cause": "Aucun outil ne donnait la date du sinistre.",
+    "gestionnaire": "c.dumont",
+    "question": "ORM-2041 : le contrat était-il valable le jour du sinistre ?",
+    "verite": "Oui. Sinistre du 14 mars 2026, contrat jusqu'au 1er septembre 2026.",
+    "faits": ["14 mars|14/03/2026|2026-03-14"],
+    "interdits": [],
+    "article": null,
+    "outils": ["lire_contrat"]
+  }
+]

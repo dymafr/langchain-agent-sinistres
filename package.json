@@ -71,6 +71,7 @@
     "deposer": "node --env-file-if-exists=.env src/deposer.ts",
     "encours": "node --env-file-if-exists=.env src/encours.ts",
     "avis": "node --env-file-if-exists=.env src/avis.ts",
+    "incidents": "node --env-file-if-exists=.env src/incidents.ts",
     "surveiller": "node --env-file-if-exists=.env src/surveiller.ts",
     "avancement": "node --env-file-if-exists=.env src/avancement.ts",
     "decider": "node --env-file-if-exists=.env src/decider.ts",
