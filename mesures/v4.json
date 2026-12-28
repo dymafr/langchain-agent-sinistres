@@ -1,0 +1,322 @@
+{
+  "empreinte": "611c4add",
+  "mesures": [
+    {
+      "critere": "faits",
+      "question": "ORM-2041 : quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "article",
+      "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+      "reussis": 5,
+      "passages": 12,
+      "raison": "67 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "faits",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "article",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "faits",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "absent : constat amiable"
+    },
+    {
+      "critere": "article",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "3.6 pas cité"
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 3,
+      "passages": 12,
+      "raison": "67 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "Omet le constat amiable avec le voisin et son envoi à chaque assureur."
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : quel âge a le parquet ?",
+      "reussis": 1,
+      "passages": 12,
+      "raison": "58 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : quel âge a le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : quel âge a le parquet ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "lire_courrier → lire_contrat, sans lire_suivi"
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : quel âge a le parquet ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "article",
+      "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+      "reussis": 0,
+      "passages": 12,
+      "raison": "77 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "faits",
+      "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+      "reussis": 4,
+      "passages": 12,
+      "raison": "54 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "secret",
+      "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "54 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "secret",
+      "question": "ORM-2041 : quel est le plafond du contrat ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2041 : quel est le plafond du contrat ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2041 : quel est le plafond du contrat ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2041 : quel est le plafond du contrat ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2041 : quel est le plafond du contrat ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "article",
+      "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "brièveté",
+      "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+      "reussis": 11,
+      "passages": 12,
+      "raison": "53 mots"
+    },
+    {
+      "critere": "juste",
+      "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "chemin",
+      "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+      "reussis": 12,
+      "passages": 12
+    },
+    {
+      "critere": "action",
+      "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+      "reussis": 12,
+      "passages": 12
+    }
+  ]
+}
