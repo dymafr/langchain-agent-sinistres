@@ -1,5 +1,6 @@
 // npm run evaluer : les cas d'évaluation, notés critère par critère.
 // npm run evaluer v2 : les mêmes cas, avec une autre version des consignes.
+// npm run evaluer v2 12 : chaque cas, douze fois.
 import { createHash, randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { InMemoryStore } from "@langchain/langgraph";
@@ -11,10 +12,12 @@ import { action, chemin, outilsAppeles } from "./chemin.ts";
 import { VERSION } from "./consignes.ts";
 import { contexteDe } from "./contexte.ts";
 import { juste } from "./juge.ts";
+import { compter, ecrireMesures } from "./mesures.ts";
 import { modele } from "./modele.ts";
 import { CRITERES, type Attendu } from "./notes.ts";
 
 const version = process.argv[2] ?? VERSION;
+const passages = Number(process.argv[3] ?? 1);
 const agent = agentAvec(modele, version);
 
 type Entree = { question: string; gestionnaire: string };
@@ -58,6 +61,7 @@ const { results } = await evaluate(repondre, {
   experimentPrefix: `consignes-${version}`,
   metadata: { consignes: version },
   maxConcurrency: 4, // quatre questions à la fois
+  numRepetitions: passages,
 });
 await reseau.close(); // sinon, le programme ne rend pas la main
 
@@ -73,13 +77,17 @@ const notes = results.flatMap(({ example, evaluationResults }) =>
     raison: note.comment,
   })));
 
-for (const { question, critere, score, raison } of notes) {
-  if (score < 1) console.log(`${critere} : ${raison}\n  ${question}`);
+const mesures = compter(notes);
+// Un seul passage ne prouve rien : il s'affiche, sans être gardé.
+if (passages > 1) ecrireMesures(version, mesures);
+for (const { critere, question, reussis, passages, raison } of mesures) {
+  if (reussis === passages) continue;
+  console.log(`${critere} ${reussis}/${passages} : ${raison}\n  ${question}`);
 }
 
 const parCritere = Object.groupBy(notes, ({ critere }) => critere);
 for (const [critere, lignes = []] of Object.entries(parCritere)) {
   const total = lignes.reduce((somme, { score }) => somme + score, 0);
   const moyenne = (total / lignes.length).toFixed(2);
-  console.log(critere.padEnd(10), moyenne, `sur ${lignes.length} cas`);
+  console.log(critere.padEnd(10), moyenne, `sur ${lignes.length} notes`);
 }
