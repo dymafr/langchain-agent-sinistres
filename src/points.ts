@@ -26,5 +26,7 @@ export function nommerFil(depart: { dossier: string }) {
 
 if (import.meta.main) {
   await points.setup();
+  const { armoire } = await import("./preferences.ts");
+  await armoire.setup(); // la mémoire aussi, avant le premier programme
   console.log("Tables des points de reprise : prêtes.");
 }

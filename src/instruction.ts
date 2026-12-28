@@ -17,7 +17,9 @@ import { chercherClause } from "./clauses.ts";
 import { CONTEXTE, type Contexte } from "./contexte.ts";
 import { demanderPiece } from "./demandes.ts";
 import { FICHE, lireDeclaration } from "./fiche.ts";
-import { calculer, DEVIS, lireDevis, SEUIL } from "./indemnite.ts";
+import {
+  calculer, DEVIS, lireDevis, REGLES, seuilDe,
+} from "./indemnite.ts";
 import { noter } from "./journal.ts";
 import { lireMeteo } from "./meteo.ts";
 import { lireContrat } from "./outils.ts";
@@ -48,6 +50,7 @@ export const ETAT = new StateSchema({
   devis: DEVIS.optional(),
   indemnite: z.number().optional(), // en euros
   reponse: REPONSE_SIGNEE.optional(), // qui, quoi, quand
+  regles: z.number().optional(), // absent des dossiers déjà commencés
   messages: MessagesValue, // chaque étape ajoute les siens
 });
 type Etape = GraphNode<typeof ETAT, Contexte>;
@@ -58,7 +61,8 @@ const lire: Etape = async ({ dossier, date, declaration }) => {
 Déclaration : « ${declaration} »
 Écris ton avis pour le gestionnaire.
 Soixante mots au plus, avec l'article qui le justifie.`;
-  return { fiche, messages: [new HumanMessage(demande)] };
+  const messages = [new HumanMessage(demande)];
+  return { fiche, regles: REGLES, messages };
 };
 
 /** Appelle un outil sans passer par le modèle, et garde les deux messages. */
@@ -166,8 +170,9 @@ const attendre: Etape = ({ dossier }) => {
 /** Ce que la personne doit savoir pour répondre. */
 export type Question = { dossier: string; montant: number; seuil: number };
 
-const accorder: Etape = ({ dossier, indemnite }, { context }) => {
-  const question: Question = { dossier, montant: indemnite!, seuil: SEUIL };
+const accorder: Etape = ({ dossier, indemnite, regles }, { context }) => {
+  const seuil = seuilDe(regles);
+  const question: Question = { dossier, montant: indemnite!, seuil };
   // Le graphe s'arrête ici. Une réponse mal formée est refusée.
   const reponse = interrupt(question, { responseSchema: REPONSE });
   // Le nom et la date viennent d'ici, jamais de la réponse.

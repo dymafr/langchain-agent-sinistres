@@ -46,6 +46,8 @@ docker compose down -v        # la supprimer, avec ses données
 | `npm run avancement` | Dit où en sont ces dossiers |
 | `npm run decider <dossier> approuver` | Répond à la question d'un dossier, sur le serveur |
 | `npm run controler <gestionnaire>` | Vérifie qu'un serveur en ligne accepte une session, refuse le reste, et joint ses bases |
+| `npm run encours` | Le code de ce poste sait-il finir les dossiers du serveur ? `reprendre` relance les oubliés |
+| `npm run qualite <branche>` | Compare les consignes proposées à celles de cette branche, d'après les mesures ; `origin/main` par défaut |
 | `npm run dockerfile` | Écrit le Dockerfile du serveur, d'après `langgraph.json` |
 | `npm run purger <gestionnaire> [jours]` | Supprime ses conversations sur Agent Server |
 | `npm run agent` | Lance `src/agent.ts` dans le terminal |
@@ -87,6 +89,7 @@ docker compose down -v        # la supprimer, avec ses données
 | `src/auth.ts` | Qui parle au serveur, et ce qu'il peut voir |
 | `src/environnement.ts` | Les réglages exigés en production |
 | `src/sante.ts` | Un petit graphe qui dit si le serveur joint les bases |
+| `.github/workflows/livraison.yml` | Les contrôles joués par GitHub avant d'accepter un changement dans `main` |
 | `langgraph.json` | Les graphes que le serveur charge |
 | `langgraph.studio.json` | Les mêmes, sans authentification, pour Studio sur votre poste |
 | `console/` | L'interface, sans framework |

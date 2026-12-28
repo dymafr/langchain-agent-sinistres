@@ -1,7 +1,7 @@
 // Les chemins d'un dossier : du code choisit, d'après l'état.
 import { END, Send } from "@langchain/langgraph";
 import type { Fiche } from "./fiche.ts";
-import { SEUIL } from "./indemnite.ts";
+import { seuilDe } from "./indemnite.ts";
 import type { ReponseSignee } from "./reponse.ts";
 
 /** Un blessé : une personne prend la suite. Sinon, les trois lectures. */
@@ -20,9 +20,11 @@ export function selonRegles(
 }
 
 /** Sans devis, on le demande. Au-dessus du seuil, un accord. */
-export function selonMontant({ indemnite }: { indemnite?: number }) {
+export function selonMontant(
+  { indemnite, regles }: { indemnite?: number; regles?: number },
+) {
   if (indemnite === undefined) return "demander";
-  return indemnite > SEUIL ? "accorder" : END;
+  return indemnite > seuilDe(regles) ? "accorder" : END;
 }
 
 /** Une correction : on recalcule. Un accord ou un refus : c'est fini. */
