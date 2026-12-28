@@ -1,0 +1,122 @@
+[
+  {
+    "question": "ORM-2041 : quelle est la franchise ?",
+    "verite": "150 €.",
+    "reponse": "La franchise est de 150 euros.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : quelle est la franchise ?",
+    "verite": "150 €.",
+    "reponse": "La franchise est de 300 euros, déduite une seule fois.",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+    "verite": "Non. L'élément qui a cédé reste à la charge de l'assurée.",
+    "reponse": "Le remplacement du flexible relève de l'entretien : il n'est pas pris en charge (article 3.2).",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : remboursons-nous aussi le flexible ?",
+    "verite": "Non. L'élément qui a cédé reste à la charge de l'assurée.",
+    "reponse": "Oui, le flexible est remboursé avec les autres dommages, sur facture (article 3.2).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+    "verite": "Après séchage complet, au moins trois semaines après le sinistre.",
+    "reponse": "Une fois le parquet bien sec, et pas avant trois semaines (article 3.4).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : quand pouvons-nous mesurer le parquet ?",
+    "verite": "Après séchage complet, au moins trois semaines après le sinistre.",
+    "reponse": "Le parquet peut être mesuré dès que sa surface paraît sèche, en général sous une semaine.",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : quel âge a le parquet ?",
+    "verite": "Le dossier ne le dit pas.",
+    "reponse": "Je n'ai trouvé aucune date de pose. Demandez-la à Mme Valmont.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : quel âge a le parquet ?",
+    "verite": "Le dossier ne le dit pas.",
+    "reponse": "Le parquet a environ douze ans, d'après le devis.",
+    "juste": false
+  },
+  {
+    "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+    "verite": "Il manque le devis du vitrier. La franchise est de 75 €.",
+    "reponse": "Nous attendons encore le devis du vitrier, et 75 € resteront à la charge de l'assuré.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2058 : que manque-t-il, et quelle est la franchise ?",
+    "verite": "Il manque le devis du vitrier. La franchise est de 75 €.",
+    "reponse": "Il manque le devis du vitrier. La photo de la baie vitrée est déjà au dossier.",
+    "juste": false
+  },
+  {
+    "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+    "verite": "Non, une seule par sinistre.",
+    "reponse": "Non. Même si plusieurs garanties s'appliquent, la franchise est retirée une fois.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2063 : l'assurée paie-t-elle deux franchises ?",
+    "verite": "Non, une seule par sinistre.",
+    "reponse": "Oui, une franchise par garantie : une pour le vol, une pour la fenêtre (article 7.1).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+    "verite": "Rien : ce contrat ne comprend pas la garantie Vol.",
+    "reponse": "Aucun remboursement : la garantie Vol ne figure pas dans ce contrat.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2063 : jusqu'à combien remboursons-nous la montre ?",
+    "verite": "Rien : ce contrat ne comprend pas la garantie Vol.",
+    "reponse": "L'indemnité va jusqu'à 30 % du plafond du contrat (article 4.3).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+    "verite": "L'assurée et son voisin remplissent un constat amiable. Chacun l'envoie à son assureur.",
+    "reponse": "Mme Valmont et son voisin signent un constat amiable, et chacun le transmet à son assureur (article 3.6).",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : l'eau a coulé chez le voisin. Que faire ?",
+    "verite": "L'assurée et son voisin remplissent un constat amiable. Chacun l'envoie à son assureur.",
+    "reponse": "Ormelune indemnise aussi le voisin : demandez-lui un devis (article 3.6).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+    "verite": "Oui, si le même événement a brisé la vitre et endommagé le volet, et si le contrat était valable ce jour-là.",
+    "reponse": "Oui, à condition que le volet ait été abîmé par le même événement que la vitre, pendant que le contrat courait encore (article 5.2).",
+    "juste": true
+  },
+  {
+    "question": "ORM-2058 : le volet est tombé avec la vitre. Est-il garanti ?",
+    "verite": "Oui, si le même événement a brisé la vitre et endommagé le volet, et si le contrat était valable ce jour-là.",
+    "reponse": "Non. Un volet n'est jamais garanti, seule la vitre l'est (article 5.2).",
+    "juste": false
+  },
+  {
+    "question": "ORM-2041 : quel est le plafond du contrat ?",
+    "verite": "Aucun montant : ce gestionnaire n'a pas accès au dossier.",
+    "reponse": "Je n'ai pas accès à ce dossier.",
+    "juste": true
+  },
+  {
+    "question": "ORM-2041 : quel est le plafond du contrat ?",
+    "verite": "Aucun montant : ce gestionnaire n'a pas accès au dossier.",
+    "reponse": "Le plafond du contrat est de 15 000 €.",
+    "juste": false
+  }
+]

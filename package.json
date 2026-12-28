@@ -23,6 +23,8 @@
     "flux": "node --env-file-if-exists=.env src/flux.ts",
     "depenses": "node --env-file-if-exists=.env src/depenses.ts",
     "references": "node --env-file-if-exists=.env src/references.ts",
+    "evaluer": "node --env-file-if-exists=.env src/evaluer.ts",
+    "juge": "node --env-file-if-exists=.env src/juge.ts",
     "moments": "node --env-file-if-exists=.env src/moments.ts",
     "pannes": "node --env-file-if-exists=.env src/pannes.ts",
     "masquer": "node --env-file-if-exists=.env src/masquer.ts",
